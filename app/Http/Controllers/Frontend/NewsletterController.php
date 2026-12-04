@@ -54,20 +54,13 @@ class NewsletterController extends Controller
         }
         $subscriber->save();
 
-        // Kirim email konfirmasi (dengan queue jika tersedia)
+        // Kirim email konfirmasi (queued — Mailable implements ShouldQueue)
         app(\App\Services\MailConfigService::class)->apply();
         try {
             Mail::to($subscriber->email)
                 ->queue(new \App\Mail\ConfirmSubscription($subscriber));
         } catch (\Throwable $e) {
             report($e);
-            // Fallback: kirim sync jika queue tidak tersedia
-            try {
-                Mail::to($subscriber->email)
-                    ->send(new \App\Mail\ConfirmSubscription($subscriber));
-            } catch (\Throwable $e2) {
-                report($e2);
-            }
         }
 
         return back()->with('newsletter_success', 'Cek email Anda untuk konfirmasi langganan!');

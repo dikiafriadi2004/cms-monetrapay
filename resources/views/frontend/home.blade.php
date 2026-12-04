@@ -86,7 +86,7 @@
                 {{-- CTA Buttons --}}
                 <div class="flex flex-wrap items-center gap-4 mb-10">
                     {{-- Google Play --}}
-                    <a href="{{ $homepage['play_store_url'] ?? '#' }}"
+                    <a href="{{ !empty($homepage['play_store_url']) ? $homepage['play_store_url'] : '#' }}"
                        class="group inline-flex items-center gap-3 px-5 py-3 bg-slate-800 hover:bg-slate-700 text-white rounded-2xl transition-all duration-200 shadow-lg hover:shadow-xl hover:-translate-y-0.5">
                         {{-- Google Play icon --}}
                         <svg class="w-7 h-7 shrink-0" viewBox="0 0 24 24" fill="currentColor">
@@ -102,7 +102,7 @@
                     </a>
 
                     {{-- App Store --}}
-                    <a href="{{ $homepage['app_store_url'] ?? '#' }}"
+                    <a href="{{ !empty($homepage['app_store_url']) ? $homepage['app_store_url'] : '#' }}"
                        class="group inline-flex items-center gap-3 px-5 py-3 bg-slate-800 hover:bg-slate-700 text-white rounded-2xl transition-all duration-200 shadow-lg hover:shadow-xl hover:-translate-y-0.5">
                         {{-- Apple icon --}}
                         <svg class="w-7 h-7 shrink-0" viewBox="0 0 24 24" fill="currentColor">

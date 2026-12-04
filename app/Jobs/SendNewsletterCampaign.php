@@ -52,11 +52,18 @@ class SendNewsletterCampaign implements ShouldQueue
             }
         }
 
-        // Update campaign status
-        $this->campaign->update([
-            'status'     => 'sent',
-            'sent_at'    => now(),
-            'sent_count' => $sent,
-        ]);
+        // Update campaign status: all-failed -> 'failed', otherwise 'sent'
+        if ($sent === 0 && $failed > 0) {
+            $this->campaign->update([
+                'status'     => 'failed',
+                'sent_count' => $sent,
+            ]);
+        } else {
+            $this->campaign->update([
+                'status'     => 'sent',
+                'sent_at'    => now(),
+                'sent_count' => $sent,
+            ]);
+        }
     }
 }

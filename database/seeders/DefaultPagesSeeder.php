@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 namespace Database\Seeders;
 
@@ -11,7 +11,7 @@ class DefaultPagesSeeder extends Seeder
 
     public function run(): void
     {
-        // â”€â”€ 1. HALAMAN KONTAK â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ── 1. HALAMAN KONTAK ────────────────────────────────────────
         $kontakCss = "@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap'); * { box-sizing: border-box; } input:focus, textarea:focus, select:focus { border-color: #0D9488 !important; box-shadow: 0 0 0 3px rgba(13,148,136,.1); }";
 
         Page::updateOrCreate(
@@ -21,7 +21,7 @@ class DefaultPagesSeeder extends Seeder
                 'status'           => 'published',
                 'template'         => 'default',
                 'use_page_builder' => false,
-                'meta_title'       => 'Hubungi Kami â€” [Nama Aplikasi]',
+                'meta_title'       => 'Hubungi Kami — [Nama Aplikasi]',
                 'meta_description' => 'Hubungi tim [Nama Aplikasi] untuk pertanyaan, pendaftaran agen, atau informasi layanan.',
                 'gjs_css'          => $kontakCss,
                 'gjs_components'   => null,
@@ -29,7 +29,7 @@ class DefaultPagesSeeder extends Seeder
             ]
         );
 
-        // â”€â”€ 2. HALAMAN TENTANG KAMI â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ── 2. HALAMAN TENTANG KAMI ──────────────────────────────────
         Page::updateOrCreate(
             ['slug' => 'tentang-kami'],
             [
@@ -37,7 +37,7 @@ class DefaultPagesSeeder extends Seeder
                 'status'           => 'published',
                 'template'         => 'default',
                 'use_page_builder' => false,
-                'meta_title'       => 'Tentang [Nama Aplikasi] â€” Platform Transaksi Digital Terpercaya',
+                'meta_title'       => 'Tentang [Nama Aplikasi] — Transaksi Digital Terpercaya',
                 'meta_description' => '[Nama Aplikasi] adalah platform transaksi digital terpercaya untuk agen pulsa, PPOB, top-up game, dan e-wallet di Indonesia.',
                 'gjs_css'          => $this->baseCss,
                 'gjs_components'   => null,
@@ -45,7 +45,7 @@ class DefaultPagesSeeder extends Seeder
             ]
         );
 
-        // â”€â”€ 3. HALAMAN LAYANAN â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ── 3. HALAMAN LAYANAN ───────────────────────────────────────
         Page::updateOrCreate(
             ['slug' => 'layanan'],
             [
@@ -53,7 +53,7 @@ class DefaultPagesSeeder extends Seeder
                 'status'           => 'published',
                 'template'         => 'default',
                 'use_page_builder' => false,
-                'meta_title'       => 'Layanan [Nama Aplikasi] â€” Pulsa, PPOB, Game & E-Wallet',
+                'meta_title'       => 'Layanan [Nama Aplikasi] — Pulsa, PPOB, Game & E-Wallet',
                 'meta_description' => 'Semua kebutuhan transaksi digital dalam satu platform: pulsa, PPOB, top-up game, dan e-wallet.',
                 'gjs_css'          => $this->baseCss,
                 'gjs_components'   => null,
@@ -61,7 +61,7 @@ class DefaultPagesSeeder extends Seeder
             ]
         );
 
-        $this->command->info('âœ… Default pages seeded with GrapesJS content: kontak, tentang-kami, layanan');
+        $this->command->info('✅ Default pages seeded with GrapesJS content: kontak, tentang-kami, layanan');
     }
 
     private function kontakHtml(): string
@@ -189,15 +189,15 @@ HTML;
       <h1 style="font-size:2.8rem;font-weight:800;color:#0f172a;line-height:1.15;margin:0 0 20px;">Membuat pembayaran digital terasa <span style="color:#0D9488;">mudah untuk semua orang.</span></h1>
       <p style="font-size:1.1rem;color:#64748b;line-height:1.8;margin:0 0 40px;">[Nama Aplikasi] hadir untuk mempermudah masyarakat Indonesia dalam bertransaksi digital. Kami percaya bahwa layanan keuangan digital seharusnya dapat diakses oleh siapa saja, di mana saja.</p>
       <div style="display:flex;gap:32px;flex-wrap:wrap;">
-        <div style="text-align:center;"><div style="font-size:2rem;font-weight:800;color:#0D9488;">100K+</div><div style="font-size:13px;color:#64748b;margin-top:4px;">Pengguna Aktif</div></div>
-        <div style="text-align:center;"><div style="font-size:2rem;font-weight:800;color:#0D9488;">500+</div><div style="font-size:13px;color:#64748b;margin-top:4px;">Produk Digital</div></div>
-        <div style="text-align:center;"><div style="font-size:2rem;font-weight:800;color:#0D9488;">99.9%</div><div style="font-size:13px;color:#64748b;margin-top:4px;">Uptime</div></div>
-        <div style="text-align:center;"><div style="font-size:2rem;font-weight:800;color:#F59E0B;">2019</div><div style="font-size:13px;color:#64748b;margin-top:4px;">Tahun Berdiri</div></div>
+        <div style="text-align:center;"><div style="font-size:2rem;font-weight:800;color:#0D9488;">0+</div><div style="font-size:13px;color:#64748b;margin-top:4px;">Pengguna Aktif</div></div>
+        <div style="text-align:center;"><div style="font-size:2rem;font-weight:800;color:#0D9488;">-</div><div style="font-size:13px;color:#64748b;margin-top:4px;">Produk Digital</div></div>
+        <div style="text-align:center;"><div style="font-size:2rem;font-weight:800;color:#0D9488;">-</div><div style="font-size:13px;color:#64748b;margin-top:4px;">Uptime</div></div>
+        <div style="text-align:center;"><div style="font-size:2rem;font-weight:800;color:#F59E0B;">-</div><div style="font-size:13px;color:#64748b;margin-top:4px;">Tahun Berdiri</div></div>
       </div>
     </div>
     <div style="flex:0 0 360px;display:flex;justify-content:center;">
       <div style="width:320px;height:320px;background:#e6f7f5;border-radius:24px;display:flex;align-items:center;justify-content:center;position:relative;">
-        <div style="font-size:3rem;font-weight:800;"><span style="color:#0D9488;">Monetra</span><span style="color:#F59E0B;">Pay</span></div>
+        <div style="font-size:3rem;font-weight:800;"><span style="color:#0D9488;">[Nama</span><span style="color:#F59E0B;"> Aplikasi]</span></div>
         <div style="position:absolute;top:-12px;right:-12px;width:64px;height:64px;background:#fff7ed;border-radius:12px;opacity:.8;"></div>
         <div style="position:absolute;bottom:-10px;left:-10px;width:48px;height:48px;background:#e6f7f5;border-radius:10px;opacity:.8;"></div>
       </div>
@@ -210,18 +210,18 @@ HTML;
   <div style="max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:24px;">
     <div style="background:#0D9488;border-radius:24px;padding:40px;color:#fff;position:relative;overflow:hidden;">
       <div style="position:absolute;top:-40px;right:-40px;width:160px;height:160px;background:rgba(255,255,255,.06);border-radius:50%;"></div>
-      <div style="width:48px;height:48px;background:rgba(255,255,255,.2);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:20px;">ðŸ‘ï¸</div>
+      <div style="width:48px;height:48px;background:rgba(255,255,255,.2);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:20px;">👁️</div>
       <h3 style="font-size:1.5rem;font-weight:800;margin:0 0 16px;">Visi</h3>
       <p style="line-height:1.8;opacity:.9;margin:0;">Menjadi platform transaksi digital terdepan yang menghubungkan jutaan masyarakat Indonesia dengan layanan keuangan digital yang mudah, cepat, dan terjangkau.</p>
     </div>
     <div style="background:#fff;border-radius:24px;padding:40px;border:1px solid #e2e8f0;">
-      <div style="width:48px;height:48px;background:#fff7ed;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:20px;">ðŸŽ¯</div>
+      <div style="width:48px;height:48px;background:#fff7ed;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:20px;">🎯</div>
       <h3 style="font-size:1.5rem;font-weight:800;color:#0f172a;margin:0 0 20px;">Misi</h3>
       <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:12px;">
-        <li style="display:flex;gap:12px;align-items:flex-start;"><span style="width:20px;height:20px;background:#e6f7f5;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;color:#0D9488;flex-shrink:0;margin-top:2px;">âœ“</span><span style="color:#475569;font-size:14px;line-height:1.6;">Menyediakan akses layanan digital yang mudah dan terjangkau bagi semua kalangan.</span></li>
-        <li style="display:flex;gap:12px;align-items:flex-start;"><span style="width:20px;height:20px;background:#e6f7f5;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;color:#0D9488;flex-shrink:0;margin-top:2px;">âœ“</span><span style="color:#475569;font-size:14px;line-height:1.6;">Membangun ekosistem agen yang kuat dan merata di seluruh Indonesia.</span></li>
-        <li style="display:flex;gap:12px;align-items:flex-start;"><span style="width:20px;height:20px;background:#e6f7f5;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;color:#0D9488;flex-shrink:0;margin-top:2px;">âœ“</span><span style="color:#475569;font-size:14px;line-height:1.6;">Berinovasi terus-menerus untuk menghadirkan produk digital terbaik.</span></li>
-        <li style="display:flex;gap:12px;align-items:flex-start;"><span style="width:20px;height:20px;background:#e6f7f5;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;color:#0D9488;flex-shrink:0;margin-top:2px;">âœ“</span><span style="color:#475569;font-size:14px;line-height:1.6;">Menjaga kepercayaan pengguna dengan sistem yang aman dan transparan.</span></li>
+        <li style="display:flex;gap:12px;align-items:flex-start;"><span style="width:20px;height:20px;background:#e6f7f5;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;color:#0D9488;flex-shrink:0;margin-top:2px;">✓</span><span style="color:#475569;font-size:14px;line-height:1.6;">Menyediakan akses layanan digital yang mudah dan terjangkau bagi semua kalangan.</span></li>
+        <li style="display:flex;gap:12px;align-items:flex-start;"><span style="width:20px;height:20px;background:#e6f7f5;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;color:#0D9488;flex-shrink:0;margin-top:2px;">✓</span><span style="color:#475569;font-size:14px;line-height:1.6;">Membangun ekosistem agen yang kuat dan merata di seluruh Indonesia.</span></li>
+        <li style="display:flex;gap:12px;align-items:flex-start;"><span style="width:20px;height:20px;background:#e6f7f5;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;color:#0D9488;flex-shrink:0;margin-top:2px;">✓</span><span style="color:#475569;font-size:14px;line-height:1.6;">Berinovasi terus-menerus untuk menghadirkan produk digital terbaik.</span></li>
+        <li style="display:flex;gap:12px;align-items:flex-start;"><span style="width:20px;height:20px;background:#e6f7f5;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;color:#0D9488;flex-shrink:0;margin-top:2px;">✓</span><span style="color:#475569;font-size:14px;line-height:1.6;">Menjaga kepercayaan pengguna dengan sistem yang aman dan transparan.</span></li>
       </ul>
     </div>
   </div>
@@ -235,10 +235,10 @@ HTML;
       <h2 style="font-size:2rem;font-weight:800;color:#0f172a;margin:0;">Prinsip yang kami pegang</h2>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;">
-      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="font-size:2rem;margin-bottom:12px;">ðŸ¤</div><div style="font-weight:700;color:#0f172a;margin-bottom:8px;">Transparansi</div><div style="font-size:13px;color:#64748b;line-height:1.6;">Kami percaya pada keterbukaan informasi dan komunikasi yang jujur kepada seluruh pemangku kepentingan.</div></div>
-      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="font-size:2rem;margin-bottom:12px;">ðŸ›¡ï¸</div><div style="font-weight:700;color:#0f172a;margin-bottom:8px;">Dapat Dipercaya</div><div style="font-size:13px;color:#64748b;line-height:1.6;">Keamanan dan kepercayaan pengguna adalah prioritas utama dalam setiap keputusan yang kami buat.</div></div>
-      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="font-size:2rem;margin-bottom:12px;">ðŸ’¡</div><div style="font-weight:700;color:#0f172a;margin-bottom:8px;">Fokus Pengguna</div><div style="font-size:13px;color:#64748b;line-height:1.6;">Setiap fitur dan layanan kami dirancang dengan mengutamakan kemudahan dan kebutuhan pengguna.</div></div>
-      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="font-size:2rem;margin-bottom:12px;">ðŸŒ±</div><div style="font-weight:700;color:#0f172a;margin-bottom:8px;">Terus Berkembang</div><div style="font-size:13px;color:#64748b;line-height:1.6;">Kami terus belajar, berinovasi, dan berkembang untuk memberikan layanan terbaik bagi Indonesia.</div></div>
+      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="font-size:2rem;margin-bottom:12px;">🤝</div><div style="font-weight:700;color:#0f172a;margin-bottom:8px;">Transparansi</div><div style="font-size:13px;color:#64748b;line-height:1.6;">Kami percaya pada keterbukaan informasi dan komunikasi yang jujur kepada seluruh pemangku kepentingan.</div></div>
+      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="font-size:2rem;margin-bottom:12px;">🛡️</div><div style="font-weight:700;color:#0f172a;margin-bottom:8px;">Dapat Dipercaya</div><div style="font-size:13px;color:#64748b;line-height:1.6;">Keamanan dan kepercayaan pengguna adalah prioritas utama dalam setiap keputusan yang kami buat.</div></div>
+      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="font-size:2rem;margin-bottom:12px;">💡</div><div style="font-weight:700;color:#0f172a;margin-bottom:8px;">Fokus Pengguna</div><div style="font-size:13px;color:#64748b;line-height:1.6;">Setiap fitur dan layanan kami dirancang dengan mengutamakan kemudahan dan kebutuhan pengguna.</div></div>
+      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="font-size:2rem;margin-bottom:12px;">🌱</div><div style="font-weight:700;color:#0f172a;margin-bottom:8px;">Terus Berkembang</div><div style="font-size:13px;color:#64748b;line-height:1.6;">Kami terus belajar, berinovasi, dan berkembang untuk memberikan layanan terbaik bagi Indonesia.</div></div>
     </div>
   </div>
 </section>
@@ -264,7 +264,7 @@ HTML;
   <div style="max-width:600px;margin:0 auto;">
     <h2 style="font-size:2.2rem;font-weight:800;color:#fff;margin:0 0 16px;">Ingin bekerja sama atau sekadar bertanya?</h2>
     <p style="color:rgba(255,255,255,.8);font-size:1.05rem;line-height:1.7;margin:0 0 32px;">Tim kami siap membantu Anda. Hubungi kami sekarang dan mulai perjalanan digital Anda bersama [Nama Aplikasi].</p>
-    <a href="/kontak" style="display:inline-block;background:#fff;color:#0D9488;padding:14px 40px;border-radius:12px;font-weight:700;font-size:1rem;text-decoration:none;">Hubungi Kami â†’</a>
+    <a href="/kontak" style="display:inline-block;background:#fff;color:#0D9488;padding:14px 40px;border-radius:12px;font-weight:700;font-size:1rem;text-decoration:none;">Hubungi Kami →</a>
   </div>
 </section>
 
@@ -298,14 +298,14 @@ HTML;
       <p style="color:#64748b;font-size:1rem;">Lengkap untuk semua kebutuhan transaksi digital Anda</p>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;">
-      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="width:52px;height:52px;background:#dcfce7;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px;">ðŸ“±</div><h3 style="font-weight:700;color:#0f172a;margin:0 0 8px;font-size:1rem;">Pulsa All Operator</h3><p style="font-size:13px;color:#64748b;line-height:1.6;margin:0;">Jual pulsa semua operator dengan harga kompetitif. Telkomsel, Indosat, XL, Tri, dan lainnya.</p></div>
-      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="width:52px;height:52px;background:#dbeafe;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px;">ðŸ“„</div><h3 style="font-weight:700;color:#0f172a;margin:0 0 8px;font-size:1rem;">PPOB & Tagihan</h3><p style="font-size:13px;color:#64748b;line-height:1.6;margin:0;">Bayar tagihan PLN, PDAM, BPJS, internet, TV kabel, dan berbagai tagihan lainnya.</p></div>
-      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="width:52px;height:52px;background:#ede9fe;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px;">ðŸŽ®</div><h3 style="font-weight:700;color:#0f172a;margin:0 0 8px;font-size:1rem;">Top-Up Game</h3><p style="font-size:13px;color:#64748b;line-height:1.6;margin:0;">Top-up diamond ML, UC PUBG, dan voucher 100+ game populer dengan harga terbaik.</p></div>
-      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="width:52px;height:52px;background:#fff7ed;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px;">ðŸ’³</div><h3 style="font-weight:700;color:#0f172a;margin:0 0 8px;font-size:1rem;">E-Money & E-Wallet</h3><p style="font-size:13px;color:#64748b;line-height:1.6;margin:0;">Isi saldo GoPay, OVO, DANA, ShopeePay, LinkAja, dan dompet digital lainnya.</p></div>
-      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="width:52px;height:52px;background:#dcfce7;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px;">ðŸ’¸</div><h3 style="font-weight:700;color:#0f172a;margin:0 0 8px;font-size:1rem;">Transfer Uang</h3><p style="font-size:13px;color:#64748b;line-height:1.6;margin:0;">Transfer ke semua bank dengan biaya rendah dan proses real-time 24 jam sehari.</p></div>
-      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="width:52px;height:52px;background:#fef9c3;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px;">ðŸŽŸï¸</div><h3 style="font-weight:700;color:#0f172a;margin:0 0 8px;font-size:1rem;">Voucher Digital</h3><p style="font-size:13px;color:#64748b;line-height:1.6;margin:0;">Google Play, iTunes, Netflix, Spotify, dan ratusan voucher platform digital lainnya.</p></div>
-      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="width:52px;height:52px;background:#fce7f3;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px;">ðŸ›¡ï¸</div><h3 style="font-weight:700;color:#0f172a;margin:0 0 8px;font-size:1rem;">Asuransi Digital</h3><p style="font-size:13px;color:#64748b;line-height:1.6;margin:0;">Produk asuransi jiwa, kesehatan, dan kendaraan dengan premi terjangkau dan klaim mudah.</p></div>
-      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="width:52px;height:52px;background:#dbeafe;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px;">ðŸ¦</div><h3 style="font-weight:700;color:#0f172a;margin:0 0 8px;font-size:1rem;">Pinjaman Digital</h3><p style="font-size:13px;color:#64748b;line-height:1.6;margin:0;">Pinjaman modal usaha dengan proses cepat, bunga rendah, dan tanpa agunan untuk agen aktif.</p></div>
+      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="width:52px;height:52px;background:#dcfce7;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px;">📱</div><h3 style="font-weight:700;color:#0f172a;margin:0 0 8px;font-size:1rem;">Pulsa All Operator</h3><p style="font-size:13px;color:#64748b;line-height:1.6;margin:0;">Jual pulsa semua operator dengan harga kompetitif. Telkomsel, Indosat, XL, Tri, dan lainnya.</p></div>
+      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="width:52px;height:52px;background:#dbeafe;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px;">📄</div><h3 style="font-weight:700;color:#0f172a;margin:0 0 8px;font-size:1rem;">PPOB & Tagihan</h3><p style="font-size:13px;color:#64748b;line-height:1.6;margin:0;">Bayar tagihan PLN, PDAM, BPJS, internet, TV kabel, dan berbagai tagihan lainnya.</p></div>
+      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="width:52px;height:52px;background:#ede9fe;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px;">🎮</div><h3 style="font-weight:700;color:#0f172a;margin:0 0 8px;font-size:1rem;">Top-Up Game</h3><p style="font-size:13px;color:#64748b;line-height:1.6;margin:0;">Top-up diamond ML, UC PUBG, dan voucher 100+ game populer dengan harga terbaik.</p></div>
+      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="width:52px;height:52px;background:#fff7ed;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px;">💳</div><h3 style="font-weight:700;color:#0f172a;margin:0 0 8px;font-size:1rem;">E-Money & E-Wallet</h3><p style="font-size:13px;color:#64748b;line-height:1.6;margin:0;">Isi saldo GoPay, OVO, DANA, ShopeePay, LinkAja, dan dompet digital lainnya.</p></div>
+      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="width:52px;height:52px;background:#dcfce7;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px;">💸</div><h3 style="font-weight:700;color:#0f172a;margin:0 0 8px;font-size:1rem;">Transfer Uang</h3><p style="font-size:13px;color:#64748b;line-height:1.6;margin:0;">Transfer ke semua bank dengan biaya rendah dan proses real-time 24 jam sehari.</p></div>
+      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="width:52px;height:52px;background:#fef9c3;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px;">🎟️</div><h3 style="font-weight:700;color:#0f172a;margin:0 0 8px;font-size:1rem;">Voucher Digital</h3><p style="font-size:13px;color:#64748b;line-height:1.6;margin:0;">Google Play, iTunes, Netflix, Spotify, dan ratusan voucher platform digital lainnya.</p></div>
+      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="width:52px;height:52px;background:#fce7f3;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px;">🛡️</div><h3 style="font-weight:700;color:#0f172a;margin:0 0 8px;font-size:1rem;">Asuransi Digital</h3><p style="font-size:13px;color:#64748b;line-height:1.6;margin:0;">Produk asuransi jiwa, kesehatan, dan kendaraan dengan premi terjangkau dan klaim mudah.</p></div>
+      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="width:52px;height:52px;background:#dbeafe;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px;">🏦</div><h3 style="font-weight:700;color:#0f172a;margin:0 0 8px;font-size:1rem;">Pinjaman Digital</h3><p style="font-size:13px;color:#64748b;line-height:1.6;margin:0;">Pinjaman modal usaha dengan proses cepat, bunga rendah, dan tanpa agunan untuk agen aktif.</p></div>
     </div>
   </div>
 </section>
@@ -318,9 +318,9 @@ HTML;
       <p style="color:rgba(255,255,255,.8);font-size:1rem;">Kami memberikan yang terbaik untuk bisnis Anda</p>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;">
-      <div style="background:rgba(255,255,255,.1);border-radius:16px;padding:32px;text-align:center;"><div style="font-size:2.5rem;margin-bottom:12px;">ðŸ’°</div><h3 style="font-weight:700;color:#fff;margin:0 0 8px;">Harga Terbaik</h3><p style="color:rgba(255,255,255,.8);font-size:13px;line-height:1.6;margin:0;">Margin keuntungan kompetitif untuk semua produk digital.</p></div>
-      <div style="background:rgba(255,255,255,.1);border-radius:16px;padding:32px;text-align:center;"><div style="font-size:2.5rem;margin-bottom:12px;">âš¡</div><h3 style="font-weight:700;color:#fff;margin:0 0 8px;">Transaksi Cepat</h3><p style="color:rgba(255,255,255,.8);font-size:13px;line-height:1.6;margin:0;">Proses transaksi selesai dalam hitungan detik, 24 jam sehari.</p></div>
-      <div style="background:rgba(255,255,255,.1);border-radius:16px;padding:32px;text-align:center;"><div style="font-size:2.5rem;margin-bottom:12px;">ðŸŽ§</div><h3 style="font-weight:700;color:#fff;margin:0 0 8px;">Support 24/7</h3><p style="color:rgba(255,255,255,.8);font-size:13px;line-height:1.6;margin:0;">Tim CS kami siap membantu kapan saja via WhatsApp dan live chat.</p></div>
+      <div style="background:rgba(255,255,255,.1);border-radius:16px;padding:32px;text-align:center;"><div style="font-size:2.5rem;margin-bottom:12px;">💰</div><h3 style="font-weight:700;color:#fff;margin:0 0 8px;">Harga Terbaik</h3><p style="color:rgba(255,255,255,.8);font-size:13px;line-height:1.6;margin:0;">Margin keuntungan kompetitif untuk semua produk digital.</p></div>
+      <div style="background:rgba(255,255,255,.1);border-radius:16px;padding:32px;text-align:center;"><div style="font-size:2.5rem;margin-bottom:12px;">⚡</div><h3 style="font-weight:700;color:#fff;margin:0 0 8px;">Transaksi Cepat</h3><p style="color:rgba(255,255,255,.8);font-size:13px;line-height:1.6;margin:0;">Proses transaksi selesai dalam hitungan detik, 24 jam sehari.</p></div>
+      <div style="background:rgba(255,255,255,.1);border-radius:16px;padding:32px;text-align:center;"><div style="font-size:2.5rem;margin-bottom:12px;">🎧</div><h3 style="font-weight:700;color:#fff;margin:0 0 8px;">Support 24/7</h3><p style="color:rgba(255,255,255,.8);font-size:13px;line-height:1.6;margin:0;">Tim CS kami siap membantu kapan saja via WhatsApp dan live chat.</p></div>
     </div>
   </div>
 </section>
@@ -345,7 +345,7 @@ HTML;
   <div style="max-width:600px;margin:0 auto;">
     <h2 style="font-size:2rem;font-weight:800;color:#0f172a;margin:0 0 16px;">Bergabung sebagai Agen Sekarang</h2>
     <p style="color:#64748b;font-size:1rem;line-height:1.7;margin:0 0 32px;">Mulai bisnis digital Anda bersama [Nama Aplikasi]. Gratis daftar, proses cepat, margin menguntungkan.</p>
-    <a href="/kontak" style="display:inline-block;background:#0D9488;color:#fff;padding:14px 40px;border-radius:12px;font-weight:700;font-size:1rem;text-decoration:none;">Daftar Sekarang â†’</a>
+    <a href="/kontak" style="display:inline-block;background:#0D9488;color:#fff;padding:14px 40px;border-radius:12px;font-weight:700;font-size:1rem;text-decoration:none;">Daftar Sekarang →</a>
   </div>
 </section>
 

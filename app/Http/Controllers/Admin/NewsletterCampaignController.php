@@ -61,7 +61,11 @@ class NewsletterCampaignController extends Controller
 
     public function send(NewsletterCampaign $campaign)
     {
-        if ($campaign->isSent()) {
+        if (in_array($campaign->status, ['sent', 'sending'], true)) {
+            if ($campaign->status === 'sending') {
+                return $this->respondError('Kampanye ini sedang dikirim. Tunggu hingga selesai.');
+            }
+
             return $this->respondError('Kampanye ini sudah pernah dikirim.');
         }
 
