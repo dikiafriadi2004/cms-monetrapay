@@ -7,10 +7,8 @@ use App\Models\AuditLog;
 use App\Models\NewsletterCampaign;
 use App\Models\NewsletterSubscriber;
 use App\Models\Setting;
-use App\Services\MailConfigService;
 use App\Traits\RespondsWithError;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Mail;
 
 class NewsletterCampaignController extends Controller
 {
@@ -74,7 +72,7 @@ class NewsletterCampaignController extends Controller
         }
 
         // Apply latest mail config
-        app(MailConfigService::class)->apply();
+        app(\App\Services\MailConfigService::class)->apply();
 
         $campaign->update([
             'status' => 'sending',
@@ -87,11 +85,11 @@ class NewsletterCampaignController extends Controller
 
         foreach ($subscribers as $subscriber) {
             try {
-                Mail::send(
+                $unsubUrl = url('/newsletter/unsubscribe/' . ($subscriber->unsubscribe_token ?? $subscriber->confirmation_token ?? $subscriber->id));
+                \Illuminate\Support\Facades\Mail::send(
                     'emails.newsletter-blast',
-                    ['campaign' => $campaign, 'subscriber' => $subscriber, 'siteName' => $siteName],
+                    ['campaign' => $campaign, 'subscriber' => $subscriber, 'unsubscribeUrl' => $unsubUrl],
                     function ($mail) use ($subscriber, $campaign, $siteName) {
-                        $unsubUrl = url(route('newsletter.unsubscribe', $subscriber->confirmation_token ?? $subscriber->id, false));
                         $mail->to($subscriber->email, $subscriber->name ?? '')
                             ->subject($campaign->subject)
                             ->from(
