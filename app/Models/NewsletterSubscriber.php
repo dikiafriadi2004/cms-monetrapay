@@ -14,6 +14,7 @@ class NewsletterSubscriber extends Model
         'email',
         'name',
         'confirmation_token',
+        'unsubscribe_token',
         'confirmed_at',
         'unsubscribed_at',
         'ip_address',

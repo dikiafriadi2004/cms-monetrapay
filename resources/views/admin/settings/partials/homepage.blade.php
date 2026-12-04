@@ -41,6 +41,22 @@
                     @error('hero_cta_url') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                 </div>
             </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label for="app_store_url" class="block text-xs font-semibold text-slate-700 mb-1.5">Link App Store (iOS)</label>
+                    <input type="url" name="app_store_url" id="app_store_url"
+                           value="{{ old('app_store_url', $settings['app_store_url'] ?? '') }}" maxlength="500"
+                           placeholder="https://apps.apple.com/...">
+                    @error('app_store_url') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                </div>
+                <div>
+                    <label for="play_store_url" class="block text-xs font-semibold text-slate-700 mb-1.5">Link Google Play (Android)</label>
+                    <input type="url" name="play_store_url" id="play_store_url"
+                           value="{{ old('play_store_url', $settings['play_store_url'] ?? '') }}" maxlength="500"
+                           placeholder="https://play.google.com/...">
+                    @error('play_store_url') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                </div>
+            </div>
             <div>
                 <label for="hero_image" class="block text-xs font-semibold text-slate-700 mb-1.5">Gambar Hero</label>
                 @if(!empty($settings['hero_image']))

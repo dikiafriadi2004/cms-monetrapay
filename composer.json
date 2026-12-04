@@ -1,12 +1,11 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "mudk/cms-monetrapay",
+    "name": "monetracms/cms",
     "type": "project",
-    "description": "CMS MonetraPay berbasis Laravel untuk mengelola konten, blog, halaman, media, iklan, newsletter, komentar, SEO, dan admin RBAC.",
+    "description": "Laravel CMS for managing content, blog, pages, media, newsletter, SEO, and admin RBAC.",
     "keywords": [
         "laravel",
         "cms",
-        "monetrapay",
         "blog",
         "seo"
     ],

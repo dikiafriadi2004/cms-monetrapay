@@ -1,6 +1,6 @@
-@php
+﻿@php
     $siteName = \App\Models\Setting::get('site_name', 'general') ?? config('app.name');
-    $siteUrl = config('app.url', 'https://monetrapay.com');
+    $siteUrl = config('app.url', url('/'));
     $logoPath = \App\Models\Setting::get('logo', 'general');
     $logoUrl = $logoPath ? url(\Illuminate\Support\Facades\Storage::url($logoPath)) : null;
 @endphp

@@ -155,7 +155,7 @@
 @php
     $waEnabled = \App\Models\Setting::get('whatsapp_float_enabled', 'general');
     $waNumber  = \App\Models\Setting::get('whatsapp_number', 'general');
-    $waText    = \App\Models\Setting::get('whatsapp_text', 'general') ?: 'Halo, saya ingin tahu lebih lanjut tentang MonetraPay';
+    $waText    = \App\Models\Setting::get('whatsapp_text', 'general') ?: 'Halo, saya ingin tahu lebih lanjut tentang layanan kami';
 @endphp
 @if($waEnabled && $waNumber)
 <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $waNumber) }}?text={{ urlencode($waText) }}"

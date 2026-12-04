@@ -16,11 +16,11 @@ class PageSeeder extends Seeder
                 'status'           => 'published',
                 'template'         => 'default',
                 'use_page_builder' => false,
-                'meta_title'       => 'Kebijakan Privasi - MonetraPay',
-                'meta_description' => 'Kebijakan privasi MonetraPay tentang pengumpulan dan penggunaan data pribadi pengguna.',
+                'meta_title'       => 'Kebijakan Privasi - ' . config('app.name'),
+                'meta_description' => 'Kebijakan privasi tentang pengumpulan dan penggunaan data pribadi pengguna.',
                 'content'          => '
-<h2>Kebijakan Privasi MonetraPay</h2>
-<p>MonetraPay berkomitmen untuk melindungi privasi dan keamanan data pribadi pengguna kami. Kebijakan ini menjelaskan bagaimana kami mengumpulkan, menggunakan, dan melindungi informasi Anda.</p>
+<h2>Kebijakan Privasi</h2>
+<p>Kami berkomitmen untuk melindungi privasi dan keamanan data pribadi pengguna kami. Kebijakan ini menjelaskan bagaimana kami mengumpulkan, menggunakan, dan melindungi informasi Anda.</p>
 
 <h3>Informasi yang Kami Kumpulkan</h3>
 <p>Kami mengumpulkan informasi yang Anda berikan secara langsung kepada kami, termasuk:</p>
@@ -57,14 +57,14 @@ class PageSeeder extends Seeder
                 'status'           => 'published',
                 'template'         => 'default',
                 'use_page_builder' => false,
-                'meta_title'       => 'Syarat & Ketentuan - MonetraPay',
-                'meta_description' => 'Syarat dan ketentuan penggunaan layanan platform MonetraPay.',
+                'meta_title'       => 'Syarat & Ketentuan - ' . config('app.name'),
+                'meta_description' => 'Syarat dan ketentuan penggunaan layanan platform ini.',
                 'content'          => '
-<h2>Syarat dan Ketentuan MonetraPay</h2>
-<p>Dengan mendaftar dan menggunakan layanan MonetraPay, Anda menyetujui syarat dan ketentuan berikut. Bacalah dengan seksama sebelum menggunakan platform kami.</p>
+<h2>Syarat dan Ketentuan</h2>
+<p>Dengan mendaftar dan menggunakan layanan ini, Anda menyetujui syarat dan ketentuan berikut. Bacalah dengan seksama sebelum menggunakan platform kami.</p>
 
 <h3>1. Penerimaan Syarat</h3>
-<p>Dengan mengakses atau menggunakan layanan MonetraPay, Anda menyatakan telah membaca, memahami, dan setuju untuk terikat dengan syarat dan ketentuan ini.</p>
+<p>Dengan mengakses atau menggunakan layanan ini, Anda menyatakan telah membaca, memahami, dan setuju untuk terikat dengan syarat dan ketentuan ini.</p>
 
 <h3>2. Kualifikasi Pengguna</h3>
 <p>Layanan kami tersedia untuk:</p>
@@ -86,7 +86,7 @@ class PageSeeder extends Seeder
 </ul>
 
 <h3>5. Batasan Tanggung Jawab</h3>
-<p>MonetraPay tidak bertanggung jawab atas kerugian yang timbul akibat: gangguan sistem dari pihak ketiga, force majeure, atau kesalahan pengguna dalam memasukkan data transaksi.</p>
+<p>Kami tidak bertanggung jawab atas kerugian yang timbul akibat: gangguan sistem dari pihak ketiga, force majeure, atau kesalahan pengguna dalam memasukkan data transaksi.</p>
 
 <h3>6. Penghentian Layanan</h3>
 <p>Kami berhak menangguhkan atau menghentikan akun pengguna yang melanggar syarat dan ketentuan ini tanpa pemberitahuan sebelumnya.</p>
@@ -99,14 +99,14 @@ class PageSeeder extends Seeder
                 'status'           => 'published',
                 'template'         => 'default',
                 'use_page_builder' => false,
-                'meta_title'       => 'FAQ - Pertanyaan yang Sering Diajukan | MonetraPay',
-                'meta_description' => 'Temukan jawaban atas pertanyaan yang sering diajukan tentang layanan MonetraPay.',
+                'meta_title'       => 'FAQ - Pertanyaan yang Sering Diajukan | ' . config('app.name'),
+                'meta_description' => 'Temukan jawaban atas pertanyaan yang sering diajukan tentang layanan kami.',
                 'content'          => '
 <h2>Pertanyaan yang Sering Diajukan (FAQ)</h2>
 
 <h3>Umum</h3>
-<h4>Apa itu MonetraPay?</h4>
-<p>MonetraPay adalah platform transaksi digital all-in-one yang menyediakan layanan penjualan pulsa, pembayaran tagihan (PPOB), top-up game, dan pengisian e-money. Kami hadir untuk memudahkan Anda membangun bisnis digital yang menguntungkan.</p>
+<h4>Apa itu platform ini?</h4>
+<p>Platform transaksi digital all-in-one yang menyediakan layanan penjualan pulsa, pembayaran tagihan (PPOB), top-up game, dan pengisian e-money. Kami hadir untuk memudahkan Anda membangun bisnis digital yang menguntungkan.</p>
 
 <h4>Bagaimana cara mendaftar menjadi agen?</h4>
 <p>Pendaftaran sangat mudah. Isi formulir di halaman Kontak kami, tim kami akan menghubungi Anda dalam 1x24 jam untuk proses aktivasi akun.</p>

@@ -185,6 +185,8 @@ class SettingController extends Controller
                 'hero_subtitle' => ['nullable', 'max:500'],
                 'hero_cta_text' => ['nullable', 'max:50'],
                 'hero_cta_url' => ['nullable', 'max:255'],
+                'app_store_url'  => ['nullable', 'url', 'max:500'],
+                'play_store_url' => ['nullable', 'url', 'max:500'],
                 'hero_image' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp', 'max:5120'],
                 'service_1_title' => ['nullable', 'max:100'],
                 'service_1_description' => ['nullable', 'max:255'],

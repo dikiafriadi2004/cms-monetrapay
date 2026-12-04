@@ -5,7 +5,7 @@
 @section('seo')
 @php
     $homeTitle = ($siteName ?? config('app.name')) . ' - Pulsa, PPOB, Top-Up Game & E-Money';
-    $homeDesc = $homepage['hero_subtitle'] ?? \App\Models\Setting::get('meta_description_default', 'seo') ?? 'MonetraPay - Aplikasi penjualan pulsa, PPOB, top-up game, dan e-money terpercaya.';
+    $homeDesc = $homepage['hero_subtitle'] ?? \App\Models\Setting::get('meta_description_default', 'seo') ?? 'Platform transaksi digital terpercaya untuk pulsa, PPOB, top-up game, dan e-money.';
     $homeUrl = url('/');
     $homeImage = !empty($homepage['hero_image'])
         ? url(Storage::url($homepage['hero_image']))
@@ -86,7 +86,7 @@
                 {{-- CTA Buttons --}}
                 <div class="flex flex-wrap items-center gap-4 mb-10">
                     {{-- Google Play --}}
-                    <a href="{{ $homepage['hero_cta_url'] ?? '#' }}"
+                    <a href="{{ !empty($homepage['play_store_url']) ? $homepage['play_store_url'] : '#' }}"
                        class="group inline-flex items-center gap-3 px-5 py-3 bg-slate-800 hover:bg-slate-700 text-white rounded-2xl transition-all duration-200 shadow-lg hover:shadow-xl hover:-translate-y-0.5">
                         {{-- Google Play icon --}}
                         <svg class="w-7 h-7 shrink-0" viewBox="0 0 24 24" fill="currentColor">
@@ -102,7 +102,7 @@
                     </a>
 
                     {{-- App Store --}}
-                    <a href="{{ $homepage['hero_cta_secondary_url'] ?? '#' }}"
+                    <a href="{{ !empty($homepage['app_store_url']) ? $homepage['app_store_url'] : '#' }}"
                        class="group inline-flex items-center gap-3 px-5 py-3 bg-slate-800 hover:bg-slate-700 text-white rounded-2xl transition-all duration-200 shadow-lg hover:shadow-xl hover:-translate-y-0.5">
                         {{-- Apple icon --}}
                         <svg class="w-7 h-7 shrink-0" viewBox="0 0 24 24" fill="currentColor">
@@ -115,32 +115,32 @@
                     </a>
 
                     {{-- Lihat Layanan --}}
-                    <a href="{{ url('/layanan') }}"
+                    <a href="{{ $homepage['hero_cta_url'] ?? '/layanan' }}"
                        class="inline-flex items-center gap-2 px-6 py-3.5 text-primary font-semibold text-sm rounded-2xl border-2 border-primary/30 hover:border-primary hover:bg-primary/5 transition-all duration-200">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
                         </svg>
-                        Lihat Layanan
+                        {{ $homepage['hero_cta_text'] ?? 'Lihat Layanan' }}
                     </a>
                 </div>
 
                 {{-- Stats --}}
                 <div class="flex flex-wrap items-center gap-0 pt-6 border-t border-slate-200">
                     <div class="pr-6 mr-6 border-r border-slate-200">
-                        <p class="text-2xl font-extrabold text-slate-800">{{ $homepage['stat_1_value'] ?? '100K+' }}</p>
+                        <p class="text-2xl font-extrabold text-slate-800">{{ $homepage['stat_1_value'] ?? '0+' }}</p>
                         <p class="text-xs text-slate-500 mt-0.5 font-medium">{{ $homepage['stat_1_label'] ?? 'Pengguna Aktif' }}</p>
                     </div>
                     <div class="pr-6 mr-6 border-r border-slate-200">
-                        <p class="text-2xl font-extrabold text-slate-800">{{ $homepage['stat_2_value'] ?? '500+' }}</p>
-                        <p class="text-xs text-slate-500 mt-0.5 font-medium">{{ $homepage['stat_2_label'] ?? 'Produk Digital' }}</p>
+                        <p class="text-2xl font-extrabold text-slate-800">{{ $homepage['stat_2_value'] ?? '0+' }}</p>
+                        <p class="text-xs text-slate-500 mt-0.5 font-medium">{{ $homepage['stat_2_label'] ?? 'Produk Tersedia' }}</p>
                     </div>
                     <div class="pr-6 mr-6 border-r border-slate-200">
                         <p class="text-2xl font-extrabold text-slate-800">{{ $homepage['stat_3_value'] ?? '99.9%' }}</p>
-                        <p class="text-xs text-slate-500 mt-0.5 font-medium">{{ $homepage['stat_3_label'] ?? 'Uptime Server' }}</p>
+                        <p class="text-xs text-slate-500 mt-0.5 font-medium">{{ $homepage['stat_3_label'] ?? 'Uptime' }}</p>
                     </div>
                     <div>
                         <p class="text-2xl font-extrabold text-slate-800">{{ $homepage['stat_4_value'] ?? '24/7' }}</p>
-                        <p class="text-xs text-slate-500 mt-0.5 font-medium">{{ $homepage['stat_4_label'] ?? 'Support' }}</p>
+                        <p class="text-xs text-slate-500 mt-0.5 font-medium">{{ $homepage['stat_4_label'] ?? 'Dukungan' }}</p>
                     </div>
                 </div>
             </div>
@@ -251,7 +251,7 @@
             <div class="animate-on-scroll order-1 lg:order-2 {{empty($homepage['about_image']) ? 'lg:col-span-2 text-center max-w-3xl mx-auto' : ''}}">
                 <span class="inline-block text-xs font-bold text-primary bg-primary/10 px-3 py-1.5 rounded-full uppercase tracking-widest mb-4">Tentang Kami</span>
                 <h2 class="text-3xl md:text-4xl font-extrabold text-slate-800 leading-tight mb-5">
-                    {{$homepage['about_title'] ?? 'Tentang MonetraPay'}}
+                    {{$homepage['about_title'] ?? 'Tentang Kami'}}
                 </h2>
                 @if(!empty($homepage['about_description']))
                 <p class="text-slate-500 leading-relaxed text-lg mb-6">{{$homepage['about_description']}}</p>
@@ -384,20 +384,20 @@
     <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-2 md:grid-cols-4 gap-8 lg:gap-12">
             <div class="text-center animate-on-scroll">
-                <p class="text-3xl md:text-4xl lg:text-5xl font-extrabold text-white mb-2">{{ $homepage['statsbar_1_value'] ?? '100.000' }}</p>
-                <p class="text-sm text-slate-400 font-medium">{{ $homepage['statsbar_1_label'] ?? 'Pengguna Aktif' }}</p>
+                <p class="text-3xl md:text-4xl lg:text-5xl font-extrabold text-white mb-2">{{ $homepage['statsbar_1_value'] ?? '0+' }}</p>
+                <p class="text-sm text-slate-400 font-medium">{{ $homepage['statsbar_1_label'] ?? 'Agen Aktif' }}</p>
             </div>
             <div class="text-center animate-on-scroll delay-100">
-                <p class="text-3xl md:text-4xl lg:text-5xl font-extrabold text-white mb-2">{{ $homepage['statsbar_2_value'] ?? '500' }}</p>
-                <p class="text-sm text-slate-400 font-medium">{{ $homepage['statsbar_2_label'] ?? 'Produk Digital' }}</p>
+                <p class="text-3xl md:text-4xl lg:text-5xl font-extrabold text-white mb-2">{{ $homepage['statsbar_2_value'] ?? '0+' }}</p>
+                <p class="text-sm text-slate-400 font-medium">{{ $homepage['statsbar_2_label'] ?? 'Total Transaksi' }}</p>
             </div>
             <div class="text-center animate-on-scroll delay-200">
                 <p class="text-3xl md:text-4xl lg:text-5xl font-extrabold text-primary mb-2">{{ $homepage['statsbar_3_value'] ?? '99.9%' }}</p>
-                <p class="text-sm text-slate-400 font-medium">{{ $homepage['statsbar_3_label'] ?? 'Uptime Server' }}</p>
+                <p class="text-sm text-slate-400 font-medium">{{ $homepage['statsbar_3_label'] ?? 'Uptime' }}</p>
             </div>
             <div class="text-center animate-on-scroll delay-300">
                 <p class="text-3xl md:text-4xl lg:text-5xl font-extrabold text-secondary mb-2">{{ $homepage['statsbar_4_value'] ?? '24/7' }}</p>
-                <p class="text-sm text-slate-400 font-medium">{{ $homepage['statsbar_4_label'] ?? 'Customer Support' }}</p>
+                <p class="text-sm text-slate-400 font-medium">{{ $homepage['statsbar_4_label'] ?? 'Dukungan' }}</p>
             </div>
         </div>
     </div>
@@ -458,7 +458,7 @@
                 <div class="absolute top-6 right-6 text-primary/20">
                     <svg class="w-10 h-10" fill="currentColor" viewBox="0 0 24 24"><path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10H14.017zM0 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151C7.546 6.068 5.983 8.789 5.983 11h4v10H0z"/></svg>
                 </div>
-                <p class="text-slate-600 text-sm leading-relaxed mb-6">"{{ $homepage['testimonial_1_text'] ?? 'MonetraPay sangat membantu bisnis saya. Transaksi pulsa dan PPOB lancar 24 jam, margin kompetitif, dan saldo top-up langsung masuk.' }}"</p>
+                <p class="text-slate-600 text-sm leading-relaxed mb-6">"{{ $homepage['testimonial_1_text'] ?? 'Platform ini sangat membantu bisnis saya. Transaksi lancar 24 jam, margin kompetitif, dan saldo top-up langsung masuk.' }}"</p>
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white font-bold text-sm">{{ strtoupper(substr($homepage['testimonial_1_name'] ?? 'A', 0, 1)) }}</div>
                     <div>
@@ -515,7 +515,7 @@
                 {{ $homepage['cta_title'] ?? 'Siap Mengembangkan Bisnis Pulsa & PPOB?' }}
             </h2>
             <p class="text-lg md:text-xl text-slate-400 mb-10 leading-relaxed">
-                {{ $homepage['cta_description'] ?? 'Bergabung sebagai agen MonetraPay, kelola transaksi digital dalam satu dashboard, dan mulai dari deposit ringan.' }}
+                {{ $homepage['cta_description'] ?? 'Bergabung sekarang, kelola transaksi digital dalam satu dashboard, dan mulai dari deposit ringan.' }}
             </p>
             <a href="{{ $homepage['cta_button_url'] ?? url('/kontak') }}"
                class="btn-scale inline-flex items-center px-10 py-4 bg-secondary text-white font-bold rounded-xl hover:bg-secondary-dark transition-colors duration-200 shadow-lg shadow-secondary/30 text-lg">
@@ -560,7 +560,7 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/>
                                 </svg>
                             </div>
-                            <span class="text-xs text-slate-400 font-medium">MonetraPay Blog</span>
+                            <span class="text-xs text-slate-400 font-medium">Blog</span>
                         </div>
                     </div>
                     @endif

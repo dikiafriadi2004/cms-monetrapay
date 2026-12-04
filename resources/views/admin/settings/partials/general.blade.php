@@ -188,7 +188,7 @@
                 <label for="contact_email" class="block text-xs font-semibold text-slate-700 mb-1.5">Email Kontak</label>
                 <input type="email" name="contact_email" id="contact_email"
                        value="{{ old('contact_email', $settings['contact_email'] ?? '') }}"
-                       placeholder="admin@monetrapay.com">
+                       placeholder="admin@domain.com">
                 @error('contact_email') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
             </div>
             <div>

@@ -7,10 +7,8 @@ use App\Models\AuditLog;
 use App\Models\NewsletterCampaign;
 use App\Models\NewsletterSubscriber;
 use App\Models\Setting;
-use App\Services\MailConfigService;
 use App\Traits\RespondsWithError;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Mail;
 
 class NewsletterCampaignController extends Controller
 {
@@ -63,63 +61,42 @@ class NewsletterCampaignController extends Controller
 
     public function send(NewsletterCampaign $campaign)
     {
-        if ($campaign->isSent()) {
+        if (in_array($campaign->status, ['sent', 'sending'], true)) {
+            if ($campaign->status === 'sending') {
+                return $this->respondError('Kampanye ini sedang dikirim. Tunggu hingga selesai.');
+            }
+
             return $this->respondError('Kampanye ini sudah pernah dikirim.');
         }
 
-        $subscribers = NewsletterSubscriber::active()->get();
+        $activeCount = NewsletterSubscriber::active()->count();
 
-        if ($subscribers->isEmpty()) {
+        if ($activeCount === 0) {
             return $this->respondError('Tidak ada subscriber aktif untuk menerima newsletter.');
         }
 
-        // Apply latest mail config
-        app(MailConfigService::class)->apply();
-
         $campaign->update([
             'status' => 'sending',
-            'recipients_count' => $subscribers->count(),
+            'recipients_count' => $activeCount,
         ]);
 
         $siteName = Setting::get('site_name', 'general') ?? config('app.name');
-        $sentCount = 0;
-        $failed = 0;
+        $fromAddress = config('mail.from.address');
 
-        foreach ($subscribers as $subscriber) {
-            try {
-                Mail::send(
-                    'emails.newsletter-blast',
-                    ['campaign' => $campaign, 'subscriber' => $subscriber, 'siteName' => $siteName],
-                    function ($mail) use ($subscriber, $campaign, $siteName) {
-                        $unsubUrl = url(route('newsletter.unsubscribe', $subscriber->confirmation_token ?? $subscriber->id, false));
-                        $mail->to($subscriber->email, $subscriber->name ?? '')
-                            ->subject($campaign->subject)
-                            ->from(
-                                config('mail.from.address'),
-                                $siteName
-                            );
-                    }
-                );
-                $sentCount++;
-            } catch (\Throwable $e) {
-                $failed++;
-                report($e);
-            }
-        }
+        // Dispatch job instead of sending synchronously
+        \App\Jobs\SendNewsletterCampaign::dispatch(
+            $campaign,
+            $fromAddress,
+            $siteName,
+        )->onQueue('default');
 
-        $campaign->update([
-            'status' => $failed > 0 && $sentCount === 0 ? 'failed' : 'sent',
-            'sent_count' => $sentCount,
-            'sent_at' => now(),
-        ]);
-
-        AuditLog::record('newsletter.sent', [
+        AuditLog::record('newsletter.dispatched', [
             'campaign_id' => $campaign->id,
-            'sent' => $sentCount,
-            'failed' => $failed,
+            'recipients' => $activeCount,
         ]);
 
-        return back()->with('success', "Newsletter berhasil dikirim ke {$sentCount} subscriber.".($failed > 0 ? " {$failed} gagal." : ''));
+        return redirect()->route('admin.newsletter.campaigns.index')
+            ->with('success', "Campaign '{$campaign->subject}' sedang dikirim ke {$activeCount} subscriber di background.");
     }
 
     public function destroy(NewsletterCampaign $campaign)

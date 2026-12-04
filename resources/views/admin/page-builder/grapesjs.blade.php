@@ -513,23 +513,31 @@ function savePage() {
     btn.textContent = '⏳ Menyimpan...';
     btn.disabled = true;
 
-    var projectData = JSON.stringify(editor.getProjectData());
-    var params = new URLSearchParams();
-    params.append('gjs_html', editor.getHtml());
-    params.append('gjs_css', editor.getCss());
-    params.append('gjs_components', projectData);
-    params.append('gjs_styles', JSON.stringify(editor.getStyle()));
-    params.append('_token', CSRF);
+    // Use FormData instead of URLSearchParams to handle large content
+    var formData = new FormData();
+    formData.append('gjs_html', editor.getHtml());
+    formData.append('gjs_css', editor.getCss());
+    formData.append('gjs_components', JSON.stringify(editor.getProjectData()));
+    formData.append('gjs_styles', JSON.stringify(editor.getStyle()));
+    formData.append('_token', CSRF);
 
     fetch(SAVE_URL, {
         method: 'POST',
         headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-CSRF-TOKEN': CSRF,
             'X-Requested-With': 'XMLHttpRequest',
+            'Accept': 'application/json',
         },
-        body: params.toString(),
+        body: formData,
     })
-    .then(function(res) { return res.json(); })
+    .then(function(res) {
+        if (!res.ok) {
+            return res.text().then(function(text) {
+                throw new Error('HTTP ' + res.status + ': ' + text.substring(0, 200));
+            });
+        }
+        return res.json();
+    })
     .then(function(data) {
         if (data.success) {
             showToast('✅ Halaman berhasil disimpan!', 'success');
@@ -540,6 +548,7 @@ function savePage() {
     })
     .catch(function(e) {
         showToast('❌ Error: ' + e.message, 'error');
+        console.error('Save error:', e);
     })
     .finally(function() {
         btn.textContent = '💾 Simpan';
