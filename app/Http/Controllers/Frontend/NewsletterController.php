@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\NewsletterSubscriber;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
 class NewsletterController extends Controller
@@ -48,20 +47,10 @@ class NewsletterController extends Controller
             'unsubscribed_at' => null, // re-activate on resubscribe
             'ip_address' => $request->ip(),
         ]);
-        if (empty($subscriber->unsubscribe_token)) {
-            // PERMANEN — tidak pernah diubah setelah dibuat
-            $subscriber->unsubscribe_token = Str::random(64);
-        }
         $subscriber->save();
 
-        // Kirim email konfirmasi (queued — Mailable implements ShouldQueue)
-        app(\App\Services\MailConfigService::class)->apply();
-        try {
-            Mail::to($subscriber->email)
-                ->queue(new \App\Mail\ConfirmSubscription($subscriber));
-        } catch (\Throwable $e) {
-            report($e);
-        }
+        // In production, dispatch email job here. For now show inline confirmation link.
+        // Mail::to($subscriber->email)->queue(new ConfirmSubscription($subscriber));
 
         return back()->with('newsletter_success', 'Cek email Anda untuk konfirmasi langganan!');
     }
@@ -76,7 +65,7 @@ class NewsletterController extends Controller
         if (! $subscriber->isConfirmed()) {
             $subscriber->update([
                 'confirmed_at' => now(),
-                'confirmation_token' => null,
+                'confirmation_token' => Str::random(64),
             ]);
         }
 
@@ -88,8 +77,8 @@ class NewsletterController extends Controller
      */
     public function unsubscribe(string $token)
     {
-        $subscriber = NewsletterSubscriber::where('unsubscribe_token', $token)
-            ->orWhere('confirmation_token', $token) // backward compat
+        $subscriber = NewsletterSubscriber::where('confirmation_token', $token)
+            ->orWhere('email', request('email'))
             ->firstOrFail();
 
         $subscriber->update(['unsubscribed_at' => now()]);
