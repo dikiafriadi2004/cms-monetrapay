@@ -157,11 +157,11 @@ if (app()->environment('local', 'staging', 'development')) {
 
     Route::get('contact-confirmation', function () {
         $submission = (object)[
-            'name' => 'Diki Afriadi',
+            'name' => 'John Doe',
             'phone' => '08123456789',
-            'email' => 'diki@example.com',
+            'email' => 'demo@example.com',
             'city' => 'Jakarta Selatan',
-            'message' => 'Halo, saya tertarik bergabung sebagai agen MonetraPay. Mohon informasi lebih lanjut mengenai prosedur pendaftaran dan keuntungan yang ditawarkan.',
+            'message' => 'Halo, saya tertarik untuk bergabung sebagai agen. Mohon informasi lebih lanjut mengenai prosedur pendaftaran dan keuntungan yang ditawarkan.',
             'created_at' => now(),
         ];
         return view('emails.contact-confirmation', compact('submission'));
@@ -169,9 +169,9 @@ if (app()->environment('local', 'staging', 'development')) {
 
     Route::get('contact-notification', function () {
         $submission = (object)[
-            'name' => 'Diki Afriadi',
+            'name' => 'John Doe',
             'phone' => '08123456789',
-            'email' => 'diki@example.com',
+            'email' => 'demo@example.com',
             'city' => 'Jakarta Selatan',
             'message' => 'Saya ingin mendaftar sebagai agen.',
             'created_at' => now(),
@@ -182,26 +182,26 @@ if (app()->environment('local', 'staging', 'development')) {
 
     Route::get('contact-reply', function () {
         $submission = (object)[
-            'name' => 'Diki Afriadi',
+            'name' => 'John Doe',
             'phone' => '08123456789',
-            'email' => 'diki@example.com',
+            'email' => 'demo@example.com',
             'message' => 'Saya ingin mendaftar sebagai agen.',
             'created_at' => now(),
         ];
-        $replyMessage = "Halo Diki,\n\nTerima kasih telah menghubungi kami. Kami dengan senang hati akan membantu proses pendaftaran Anda sebagai agen MonetraPay.\n\nSilakan hubungi kami via WhatsApp di nomor berikut untuk proses lebih lanjut.\n\nSalam,\nTim MonetraPay";
-        $adminName = 'Tim MonetraPay';
+        $replyMessage = "Halo John,\n\nTerima kasih telah menghubungi kami. Kami dengan senang hati akan membantu proses pendaftaran Anda.\n\nSilakan hubungi kami via WhatsApp di nomor berikut untuk proses lebih lanjut.\n\nSalam,\nTim Support";
+        $adminName = 'Tim Support';
         return view('emails.contact-reply', compact('submission', 'replyMessage', 'adminName'));
     })->name('contact-reply');
 
     Route::get('newsletter-blast', function () {
         $campaign = (object)[
-            'subject' => 'Tips Sukses Menjadi Agen Pulsa di Era Digital',
-            'content' => '<p>Halo Mitra MonetraPay!</p><p>Di era digital ini, bisnis pulsa dan PPOB semakin menjanjikan. Berikut beberapa tips untuk memaksimalkan keuntungan Anda sebagai agen:</p><h2>1. Aktif di Media Sosial</h2><p>Promosikan layanan Anda di WhatsApp, Instagram, dan Facebook untuk menjangkau lebih banyak pelanggan.</p><h2>2. Manfaatkan Fitur Cashback</h2><p>Selalu informasikan promo cashback kepada pelanggan untuk meningkatkan transaksi.</p><p>Semangat terus dalam berbisnis!</p>',
-            'user' => (object)['name' => 'Admin MonetraPay'],
+            'subject' => 'Tips Sukses Berbisnis Digital di Era Online',
+            'content' => '<p>Halo Mitra!</p><p>Di era digital ini, bisnis online semakin menjanjikan. Berikut beberapa tips untuk memaksimalkan keuntungan Anda:</p><h2>1. Aktif di Media Sosial</h2><p>Promosikan layanan Anda di WhatsApp, Instagram, dan Facebook untuk menjangkau lebih banyak pelanggan.</p><h2>2. Manfaatkan Fitur Promo</h2><p>Selalu informasikan promo kepada pelanggan untuk meningkatkan transaksi.</p><p>Semangat terus dalam berbisnis!</p>',
+            'user' => (object)['name' => 'Admin'],
         ];
         $subscriber = (object)[
-            'name' => 'Diki Afriadi',
-            'email' => 'diki@example.com',
+            'name' => 'John Doe',
+            'email' => 'demo@example.com',
         ];
         $unsubscribeUrl = url('/newsletter/unsubscribe/preview-token');
         return view('emails.newsletter-blast', compact('campaign', 'subscriber', 'unsubscribeUrl'));

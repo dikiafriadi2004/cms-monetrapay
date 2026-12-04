@@ -52,7 +52,7 @@ class MenuSeeder extends Seeder
         ]);
 
         $footerItems = [
-            ['label' => 'Tentang MonetraPay', 'url' => '/tentang-kami',       'type' => 'custom', 'order' => 1],
+            ['label' => 'Tentang Kami', 'url' => '/tentang-kami',       'type' => 'custom', 'order' => 1],
             ['label' => 'Layanan Kami',        'url' => '/layanan',            'type' => 'custom', 'order' => 2],
             ['label' => 'Blog & Artikel',      'url' => '/blog',               'type' => 'custom', 'order' => 3],
             ['label' => 'Kontak Kami',         'url' => '/kontak',             'type' => 'custom', 'order' => 4],
@@ -78,11 +78,11 @@ class MenuSeeder extends Seeder
         ]);
 
         $socialItems = [
-            ['label' => 'Facebook',  'url' => 'https://facebook.com/monetrapay',         'type' => 'external', 'order' => 1],
-            ['label' => 'Twitter',   'url' => 'https://twitter.com/monetrapay',           'type' => 'external', 'order' => 2],
-            ['label' => 'Instagram', 'url' => 'https://instagram.com/monetrapay',         'type' => 'external', 'order' => 3],
-            ['label' => 'LinkedIn',  'url' => 'https://linkedin.com/company/monetrapay',  'type' => 'external', 'order' => 4],
-            ['label' => 'YouTube',   'url' => 'https://youtube.com/@monetrapay',          'type' => 'external', 'order' => 5],
+            ['label' => 'Facebook',  'url' => '', 'type' => 'external', 'order' => 1],
+            ['label' => 'Twitter',   'url' => '', 'type' => 'external', 'order' => 2],
+            ['label' => 'Instagram', 'url' => '', 'type' => 'external', 'order' => 3],
+            ['label' => 'LinkedIn',  'url' => '', 'type' => 'external', 'order' => 4],
+            ['label' => 'YouTube',   'url' => '', 'type' => 'external', 'order' => 5],
         ];
 
         foreach ($socialItems as $item) {

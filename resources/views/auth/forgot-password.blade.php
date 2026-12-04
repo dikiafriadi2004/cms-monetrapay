@@ -54,7 +54,7 @@
                     <div>
                         <label for="email" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Email Akun</label>
                         <input type="email" id="email" name="email" value="{{ old('email') }}" required autofocus
-                               placeholder="admin@monetrapay.com"
+                               placeholder="admin@domain.com"
                                class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/15 transition-all text-sm">
                     </div>
                     <button type="submit"

@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 namespace Database\Seeders;
 
@@ -11,7 +11,7 @@ class DefaultPagesSeeder extends Seeder
 
     public function run(): void
     {
-        // ── 1. HALAMAN KONTAK ────────────────────────────────────────
+        // â”€â”€ 1. HALAMAN KONTAK â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         $kontakCss = "@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap'); * { box-sizing: border-box; } input:focus, textarea:focus, select:focus { border-color: #0D9488 !important; box-shadow: 0 0 0 3px rgba(13,148,136,.1); }";
 
         Page::updateOrCreate(
@@ -21,15 +21,15 @@ class DefaultPagesSeeder extends Seeder
                 'status'           => 'published',
                 'template'         => 'default',
                 'use_page_builder' => false,
-                'meta_title'       => 'Hubungi Kami — MonetraPay',
-                'meta_description' => 'Hubungi tim MonetraPay untuk pertanyaan, pendaftaran agen, atau informasi layanan.',
+                'meta_title'       => 'Hubungi Kami â€” [Nama Aplikasi]',
+                'meta_description' => 'Hubungi tim [Nama Aplikasi] untuk pertanyaan, pendaftaran agen, atau informasi layanan.',
                 'gjs_css'          => $kontakCss,
                 'gjs_components'   => null,
                 'content'          => $this->kontakHtml(),
             ]
         );
 
-        // ── 2. HALAMAN TENTANG KAMI ──────────────────────────────────
+        // â”€â”€ 2. HALAMAN TENTANG KAMI â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         Page::updateOrCreate(
             ['slug' => 'tentang-kami'],
             [
@@ -37,15 +37,15 @@ class DefaultPagesSeeder extends Seeder
                 'status'           => 'published',
                 'template'         => 'default',
                 'use_page_builder' => false,
-                'meta_title'       => 'Tentang MonetraPay — Platform Transaksi Digital Terpercaya',
-                'meta_description' => 'MonetraPay adalah platform transaksi digital terpercaya untuk agen pulsa, PPOB, top-up game, dan e-wallet di Indonesia.',
+                'meta_title'       => 'Tentang [Nama Aplikasi] â€” Platform Transaksi Digital Terpercaya',
+                'meta_description' => '[Nama Aplikasi] adalah platform transaksi digital terpercaya untuk agen pulsa, PPOB, top-up game, dan e-wallet di Indonesia.',
                 'gjs_css'          => $this->baseCss,
                 'gjs_components'   => null,
                 'content'          => $this->tentangHtml(),
             ]
         );
 
-        // ── 3. HALAMAN LAYANAN ───────────────────────────────────────
+        // â”€â”€ 3. HALAMAN LAYANAN â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         Page::updateOrCreate(
             ['slug' => 'layanan'],
             [
@@ -53,7 +53,7 @@ class DefaultPagesSeeder extends Seeder
                 'status'           => 'published',
                 'template'         => 'default',
                 'use_page_builder' => false,
-                'meta_title'       => 'Layanan MonetraPay — Pulsa, PPOB, Game & E-Wallet',
+                'meta_title'       => 'Layanan [Nama Aplikasi] â€” Pulsa, PPOB, Game & E-Wallet',
                 'meta_description' => 'Semua kebutuhan transaksi digital dalam satu platform: pulsa, PPOB, top-up game, dan e-wallet.',
                 'gjs_css'          => $this->baseCss,
                 'gjs_components'   => null,
@@ -61,7 +61,7 @@ class DefaultPagesSeeder extends Seeder
             ]
         );
 
-        $this->command->info('✅ Default pages seeded with GrapesJS content: kontak, tentang-kami, layanan');
+        $this->command->info('âœ… Default pages seeded with GrapesJS content: kontak, tentang-kami, layanan');
     }
 
     private function kontakHtml(): string
@@ -133,7 +133,7 @@ class DefaultPagesSeeder extends Seeder
     <div style="flex:0 0 300px;min-width:260px;display:flex;flex-direction:column;gap:12px;">
       <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:20px;display:flex;align-items:center;gap:16px;">
         <div style="width:40px;height:40px;background:#e6f7f5;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg style="width:18px;height:18px;" fill="none" stroke="#0D9488" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg></div>
-        <div><div style="font-size:13px;font-weight:700;color:#0f172a;margin-bottom:2px;">Email</div><div style="font-size:13px;color:#64748b;">support@monetrapay.com</div></div>
+        <div><div style="font-size:13px;font-weight:700;color:#0f172a;margin-bottom:2px;">Email</div><div style="font-size:13px;color:#64748b;">support@yourdomain.com</div></div>
       </div>
       <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:20px;display:flex;align-items:center;gap:16px;">
         <div style="width:40px;height:40px;background:#dcfce7;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg style="width:18px;height:18px;" fill="#16a34a" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></div>
@@ -165,7 +165,7 @@ class DefaultPagesSeeder extends Seeder
 <section style="background:#fff;padding:60px 20px;border-top:1px solid #e2e8f0;">
   <div style="max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:24px;">
     <div>
-      <h2 style="font-size:1.6rem;font-weight:800;color:#0f172a;margin:0 0 8px;">Ingin jadi mitra MonetraPay?</h2>
+      <h2 style="font-size:1.6rem;font-weight:800;color:#0f172a;margin:0 0 8px;">Ingin jadi mitra [Nama Aplikasi]?</h2>
       <p style="font-size:14px;color:#64748b;margin:0;max-width:500px;line-height:1.7;">Pilih topik "Kemitraan &amp; reseller" pada formulir, dan tim kami akan menjelaskan skema harga serta cara bergabung.</p>
     </div>
     <a href="/tentang-kami" style="display:inline-block;background:#fff;color:#0D9488;padding:12px 28px;border-radius:10px;font-weight:700;font-size:14px;text-decoration:none;border:2px solid #0D9488;white-space:nowrap;">Pelajari tentang kami</a>
@@ -187,7 +187,7 @@ HTML;
     <div style="flex:1;min-width:280px;">
       <span style="display:inline-block;background:#e6f7f5;color:#0D9488;font-size:12px;font-weight:700;padding:6px 14px;border-radius:99px;letter-spacing:1px;text-transform:uppercase;margin-bottom:20px;">Tentang Kami</span>
       <h1 style="font-size:2.8rem;font-weight:800;color:#0f172a;line-height:1.15;margin:0 0 20px;">Membuat pembayaran digital terasa <span style="color:#0D9488;">mudah untuk semua orang.</span></h1>
-      <p style="font-size:1.1rem;color:#64748b;line-height:1.8;margin:0 0 40px;">MonetraPay hadir untuk mempermudah masyarakat Indonesia dalam bertransaksi digital. Kami percaya bahwa layanan keuangan digital seharusnya dapat diakses oleh siapa saja, di mana saja.</p>
+      <p style="font-size:1.1rem;color:#64748b;line-height:1.8;margin:0 0 40px;">[Nama Aplikasi] hadir untuk mempermudah masyarakat Indonesia dalam bertransaksi digital. Kami percaya bahwa layanan keuangan digital seharusnya dapat diakses oleh siapa saja, di mana saja.</p>
       <div style="display:flex;gap:32px;flex-wrap:wrap;">
         <div style="text-align:center;"><div style="font-size:2rem;font-weight:800;color:#0D9488;">100K+</div><div style="font-size:13px;color:#64748b;margin-top:4px;">Pengguna Aktif</div></div>
         <div style="text-align:center;"><div style="font-size:2rem;font-weight:800;color:#0D9488;">500+</div><div style="font-size:13px;color:#64748b;margin-top:4px;">Produk Digital</div></div>
@@ -210,18 +210,18 @@ HTML;
   <div style="max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:24px;">
     <div style="background:#0D9488;border-radius:24px;padding:40px;color:#fff;position:relative;overflow:hidden;">
       <div style="position:absolute;top:-40px;right:-40px;width:160px;height:160px;background:rgba(255,255,255,.06);border-radius:50%;"></div>
-      <div style="width:48px;height:48px;background:rgba(255,255,255,.2);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:20px;">👁️</div>
+      <div style="width:48px;height:48px;background:rgba(255,255,255,.2);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:20px;">ðŸ‘ï¸</div>
       <h3 style="font-size:1.5rem;font-weight:800;margin:0 0 16px;">Visi</h3>
       <p style="line-height:1.8;opacity:.9;margin:0;">Menjadi platform transaksi digital terdepan yang menghubungkan jutaan masyarakat Indonesia dengan layanan keuangan digital yang mudah, cepat, dan terjangkau.</p>
     </div>
     <div style="background:#fff;border-radius:24px;padding:40px;border:1px solid #e2e8f0;">
-      <div style="width:48px;height:48px;background:#fff7ed;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:20px;">🎯</div>
+      <div style="width:48px;height:48px;background:#fff7ed;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:20px;">ðŸŽ¯</div>
       <h3 style="font-size:1.5rem;font-weight:800;color:#0f172a;margin:0 0 20px;">Misi</h3>
       <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:12px;">
-        <li style="display:flex;gap:12px;align-items:flex-start;"><span style="width:20px;height:20px;background:#e6f7f5;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;color:#0D9488;flex-shrink:0;margin-top:2px;">✓</span><span style="color:#475569;font-size:14px;line-height:1.6;">Menyediakan akses layanan digital yang mudah dan terjangkau bagi semua kalangan.</span></li>
-        <li style="display:flex;gap:12px;align-items:flex-start;"><span style="width:20px;height:20px;background:#e6f7f5;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;color:#0D9488;flex-shrink:0;margin-top:2px;">✓</span><span style="color:#475569;font-size:14px;line-height:1.6;">Membangun ekosistem agen yang kuat dan merata di seluruh Indonesia.</span></li>
-        <li style="display:flex;gap:12px;align-items:flex-start;"><span style="width:20px;height:20px;background:#e6f7f5;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;color:#0D9488;flex-shrink:0;margin-top:2px;">✓</span><span style="color:#475569;font-size:14px;line-height:1.6;">Berinovasi terus-menerus untuk menghadirkan produk digital terbaik.</span></li>
-        <li style="display:flex;gap:12px;align-items:flex-start;"><span style="width:20px;height:20px;background:#e6f7f5;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;color:#0D9488;flex-shrink:0;margin-top:2px;">✓</span><span style="color:#475569;font-size:14px;line-height:1.6;">Menjaga kepercayaan pengguna dengan sistem yang aman dan transparan.</span></li>
+        <li style="display:flex;gap:12px;align-items:flex-start;"><span style="width:20px;height:20px;background:#e6f7f5;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;color:#0D9488;flex-shrink:0;margin-top:2px;">âœ“</span><span style="color:#475569;font-size:14px;line-height:1.6;">Menyediakan akses layanan digital yang mudah dan terjangkau bagi semua kalangan.</span></li>
+        <li style="display:flex;gap:12px;align-items:flex-start;"><span style="width:20px;height:20px;background:#e6f7f5;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;color:#0D9488;flex-shrink:0;margin-top:2px;">âœ“</span><span style="color:#475569;font-size:14px;line-height:1.6;">Membangun ekosistem agen yang kuat dan merata di seluruh Indonesia.</span></li>
+        <li style="display:flex;gap:12px;align-items:flex-start;"><span style="width:20px;height:20px;background:#e6f7f5;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;color:#0D9488;flex-shrink:0;margin-top:2px;">âœ“</span><span style="color:#475569;font-size:14px;line-height:1.6;">Berinovasi terus-menerus untuk menghadirkan produk digital terbaik.</span></li>
+        <li style="display:flex;gap:12px;align-items:flex-start;"><span style="width:20px;height:20px;background:#e6f7f5;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;color:#0D9488;flex-shrink:0;margin-top:2px;">âœ“</span><span style="color:#475569;font-size:14px;line-height:1.6;">Menjaga kepercayaan pengguna dengan sistem yang aman dan transparan.</span></li>
       </ul>
     </div>
   </div>
@@ -235,10 +235,10 @@ HTML;
       <h2 style="font-size:2rem;font-weight:800;color:#0f172a;margin:0;">Prinsip yang kami pegang</h2>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;">
-      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="font-size:2rem;margin-bottom:12px;">🤝</div><div style="font-weight:700;color:#0f172a;margin-bottom:8px;">Transparansi</div><div style="font-size:13px;color:#64748b;line-height:1.6;">Kami percaya pada keterbukaan informasi dan komunikasi yang jujur kepada seluruh pemangku kepentingan.</div></div>
-      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="font-size:2rem;margin-bottom:12px;">🛡️</div><div style="font-weight:700;color:#0f172a;margin-bottom:8px;">Dapat Dipercaya</div><div style="font-size:13px;color:#64748b;line-height:1.6;">Keamanan dan kepercayaan pengguna adalah prioritas utama dalam setiap keputusan yang kami buat.</div></div>
-      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="font-size:2rem;margin-bottom:12px;">💡</div><div style="font-weight:700;color:#0f172a;margin-bottom:8px;">Fokus Pengguna</div><div style="font-size:13px;color:#64748b;line-height:1.6;">Setiap fitur dan layanan kami dirancang dengan mengutamakan kemudahan dan kebutuhan pengguna.</div></div>
-      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="font-size:2rem;margin-bottom:12px;">🌱</div><div style="font-weight:700;color:#0f172a;margin-bottom:8px;">Terus Berkembang</div><div style="font-size:13px;color:#64748b;line-height:1.6;">Kami terus belajar, berinovasi, dan berkembang untuk memberikan layanan terbaik bagi Indonesia.</div></div>
+      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="font-size:2rem;margin-bottom:12px;">ðŸ¤</div><div style="font-weight:700;color:#0f172a;margin-bottom:8px;">Transparansi</div><div style="font-size:13px;color:#64748b;line-height:1.6;">Kami percaya pada keterbukaan informasi dan komunikasi yang jujur kepada seluruh pemangku kepentingan.</div></div>
+      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="font-size:2rem;margin-bottom:12px;">ðŸ›¡ï¸</div><div style="font-weight:700;color:#0f172a;margin-bottom:8px;">Dapat Dipercaya</div><div style="font-size:13px;color:#64748b;line-height:1.6;">Keamanan dan kepercayaan pengguna adalah prioritas utama dalam setiap keputusan yang kami buat.</div></div>
+      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="font-size:2rem;margin-bottom:12px;">ðŸ’¡</div><div style="font-weight:700;color:#0f172a;margin-bottom:8px;">Fokus Pengguna</div><div style="font-size:13px;color:#64748b;line-height:1.6;">Setiap fitur dan layanan kami dirancang dengan mengutamakan kemudahan dan kebutuhan pengguna.</div></div>
+      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="font-size:2rem;margin-bottom:12px;">ðŸŒ±</div><div style="font-weight:700;color:#0f172a;margin-bottom:8px;">Terus Berkembang</div><div style="font-size:13px;color:#64748b;line-height:1.6;">Kami terus belajar, berinovasi, dan berkembang untuk memberikan layanan terbaik bagi Indonesia.</div></div>
     </div>
   </div>
 </section>
@@ -248,7 +248,7 @@ HTML;
   <div style="max-width:1100px;margin:0 auto;">
     <div style="text-align:center;margin-bottom:56px;">
       <span style="display:inline-block;background:#e6f7f5;color:#0D9488;font-size:12px;font-weight:700;padding:6px 14px;border-radius:99px;letter-spacing:1px;text-transform:uppercase;margin-bottom:16px;">Tim Kami</span>
-      <h2 style="font-size:2rem;font-weight:800;color:#0f172a;margin:0;">Orang-orang di balik MonetraPay</h2>
+      <h2 style="font-size:2rem;font-weight:800;color:#0f172a;margin:0;">Orang-orang di balik [Nama Aplikasi]</h2>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;">
       <div style="text-align:center;"><div style="width:80px;height:80px;background:#0D9488;border-radius:16px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.8rem;font-weight:800;margin:0 auto 16px;">A</div><div style="font-weight:700;color:#0f172a;">Ahmad Fauzi</div><div style="font-size:13px;color:#64748b;margin-top:4px;">CEO & Co-Founder</div></div>
@@ -263,8 +263,8 @@ HTML;
 <section style="background:#0D9488;padding:80px 20px;text-align:center;">
   <div style="max-width:600px;margin:0 auto;">
     <h2 style="font-size:2.2rem;font-weight:800;color:#fff;margin:0 0 16px;">Ingin bekerja sama atau sekadar bertanya?</h2>
-    <p style="color:rgba(255,255,255,.8);font-size:1.05rem;line-height:1.7;margin:0 0 32px;">Tim kami siap membantu Anda. Hubungi kami sekarang dan mulai perjalanan digital Anda bersama MonetraPay.</p>
-    <a href="/kontak" style="display:inline-block;background:#fff;color:#0D9488;padding:14px 40px;border-radius:12px;font-weight:700;font-size:1rem;text-decoration:none;">Hubungi Kami →</a>
+    <p style="color:rgba(255,255,255,.8);font-size:1.05rem;line-height:1.7;margin:0 0 32px;">Tim kami siap membantu Anda. Hubungi kami sekarang dan mulai perjalanan digital Anda bersama [Nama Aplikasi].</p>
+    <a href="/kontak" style="display:inline-block;background:#fff;color:#0D9488;padding:14px 40px;border-radius:12px;font-weight:700;font-size:1rem;text-decoration:none;">Hubungi Kami â†’</a>
   </div>
 </section>
 
@@ -298,29 +298,29 @@ HTML;
       <p style="color:#64748b;font-size:1rem;">Lengkap untuk semua kebutuhan transaksi digital Anda</p>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;">
-      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="width:52px;height:52px;background:#dcfce7;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px;">📱</div><h3 style="font-weight:700;color:#0f172a;margin:0 0 8px;font-size:1rem;">Pulsa All Operator</h3><p style="font-size:13px;color:#64748b;line-height:1.6;margin:0;">Jual pulsa semua operator dengan harga kompetitif. Telkomsel, Indosat, XL, Tri, dan lainnya.</p></div>
-      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="width:52px;height:52px;background:#dbeafe;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px;">📄</div><h3 style="font-weight:700;color:#0f172a;margin:0 0 8px;font-size:1rem;">PPOB & Tagihan</h3><p style="font-size:13px;color:#64748b;line-height:1.6;margin:0;">Bayar tagihan PLN, PDAM, BPJS, internet, TV kabel, dan berbagai tagihan lainnya.</p></div>
-      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="width:52px;height:52px;background:#ede9fe;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px;">🎮</div><h3 style="font-weight:700;color:#0f172a;margin:0 0 8px;font-size:1rem;">Top-Up Game</h3><p style="font-size:13px;color:#64748b;line-height:1.6;margin:0;">Top-up diamond ML, UC PUBG, dan voucher 100+ game populer dengan harga terbaik.</p></div>
-      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="width:52px;height:52px;background:#fff7ed;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px;">💳</div><h3 style="font-weight:700;color:#0f172a;margin:0 0 8px;font-size:1rem;">E-Money & E-Wallet</h3><p style="font-size:13px;color:#64748b;line-height:1.6;margin:0;">Isi saldo GoPay, OVO, DANA, ShopeePay, LinkAja, dan dompet digital lainnya.</p></div>
-      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="width:52px;height:52px;background:#dcfce7;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px;">💸</div><h3 style="font-weight:700;color:#0f172a;margin:0 0 8px;font-size:1rem;">Transfer Uang</h3><p style="font-size:13px;color:#64748b;line-height:1.6;margin:0;">Transfer ke semua bank dengan biaya rendah dan proses real-time 24 jam sehari.</p></div>
-      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="width:52px;height:52px;background:#fef9c3;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px;">🎟️</div><h3 style="font-weight:700;color:#0f172a;margin:0 0 8px;font-size:1rem;">Voucher Digital</h3><p style="font-size:13px;color:#64748b;line-height:1.6;margin:0;">Google Play, iTunes, Netflix, Spotify, dan ratusan voucher platform digital lainnya.</p></div>
-      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="width:52px;height:52px;background:#fce7f3;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px;">🛡️</div><h3 style="font-weight:700;color:#0f172a;margin:0 0 8px;font-size:1rem;">Asuransi Digital</h3><p style="font-size:13px;color:#64748b;line-height:1.6;margin:0;">Produk asuransi jiwa, kesehatan, dan kendaraan dengan premi terjangkau dan klaim mudah.</p></div>
-      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="width:52px;height:52px;background:#dbeafe;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px;">🏦</div><h3 style="font-weight:700;color:#0f172a;margin:0 0 8px;font-size:1rem;">Pinjaman Digital</h3><p style="font-size:13px;color:#64748b;line-height:1.6;margin:0;">Pinjaman modal usaha dengan proses cepat, bunga rendah, dan tanpa agunan untuk agen aktif.</p></div>
+      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="width:52px;height:52px;background:#dcfce7;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px;">ðŸ“±</div><h3 style="font-weight:700;color:#0f172a;margin:0 0 8px;font-size:1rem;">Pulsa All Operator</h3><p style="font-size:13px;color:#64748b;line-height:1.6;margin:0;">Jual pulsa semua operator dengan harga kompetitif. Telkomsel, Indosat, XL, Tri, dan lainnya.</p></div>
+      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="width:52px;height:52px;background:#dbeafe;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px;">ðŸ“„</div><h3 style="font-weight:700;color:#0f172a;margin:0 0 8px;font-size:1rem;">PPOB & Tagihan</h3><p style="font-size:13px;color:#64748b;line-height:1.6;margin:0;">Bayar tagihan PLN, PDAM, BPJS, internet, TV kabel, dan berbagai tagihan lainnya.</p></div>
+      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="width:52px;height:52px;background:#ede9fe;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px;">ðŸŽ®</div><h3 style="font-weight:700;color:#0f172a;margin:0 0 8px;font-size:1rem;">Top-Up Game</h3><p style="font-size:13px;color:#64748b;line-height:1.6;margin:0;">Top-up diamond ML, UC PUBG, dan voucher 100+ game populer dengan harga terbaik.</p></div>
+      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="width:52px;height:52px;background:#fff7ed;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px;">ðŸ’³</div><h3 style="font-weight:700;color:#0f172a;margin:0 0 8px;font-size:1rem;">E-Money & E-Wallet</h3><p style="font-size:13px;color:#64748b;line-height:1.6;margin:0;">Isi saldo GoPay, OVO, DANA, ShopeePay, LinkAja, dan dompet digital lainnya.</p></div>
+      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="width:52px;height:52px;background:#dcfce7;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px;">ðŸ’¸</div><h3 style="font-weight:700;color:#0f172a;margin:0 0 8px;font-size:1rem;">Transfer Uang</h3><p style="font-size:13px;color:#64748b;line-height:1.6;margin:0;">Transfer ke semua bank dengan biaya rendah dan proses real-time 24 jam sehari.</p></div>
+      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="width:52px;height:52px;background:#fef9c3;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px;">ðŸŽŸï¸</div><h3 style="font-weight:700;color:#0f172a;margin:0 0 8px;font-size:1rem;">Voucher Digital</h3><p style="font-size:13px;color:#64748b;line-height:1.6;margin:0;">Google Play, iTunes, Netflix, Spotify, dan ratusan voucher platform digital lainnya.</p></div>
+      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="width:52px;height:52px;background:#fce7f3;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px;">ðŸ›¡ï¸</div><h3 style="font-weight:700;color:#0f172a;margin:0 0 8px;font-size:1rem;">Asuransi Digital</h3><p style="font-size:13px;color:#64748b;line-height:1.6;margin:0;">Produk asuransi jiwa, kesehatan, dan kendaraan dengan premi terjangkau dan klaim mudah.</p></div>
+      <div style="background:#f8fafc;border-radius:16px;padding:28px;border:1px solid #e2e8f0;"><div style="width:52px;height:52px;background:#dbeafe;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px;">ðŸ¦</div><h3 style="font-weight:700;color:#0f172a;margin:0 0 8px;font-size:1rem;">Pinjaman Digital</h3><p style="font-size:13px;color:#64748b;line-height:1.6;margin:0;">Pinjaman modal usaha dengan proses cepat, bunga rendah, dan tanpa agunan untuk agen aktif.</p></div>
     </div>
   </div>
 </section>
 
-<!-- KENAPA MONETRAPAY -->
+<!-- KENAPA [Nama Aplikasi] -->
 <section style="background:#0D9488;padding:80px 20px;">
   <div style="max-width:1100px;margin:0 auto;">
     <div style="text-align:center;margin-bottom:48px;">
-      <h2 style="font-size:2rem;font-weight:800;color:#fff;margin:0 0 12px;">Kenapa Memilih MonetraPay?</h2>
+      <h2 style="font-size:2rem;font-weight:800;color:#fff;margin:0 0 12px;">Kenapa Memilih [Nama Aplikasi]?</h2>
       <p style="color:rgba(255,255,255,.8);font-size:1rem;">Kami memberikan yang terbaik untuk bisnis Anda</p>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;">
-      <div style="background:rgba(255,255,255,.1);border-radius:16px;padding:32px;text-align:center;"><div style="font-size:2.5rem;margin-bottom:12px;">💰</div><h3 style="font-weight:700;color:#fff;margin:0 0 8px;">Harga Terbaik</h3><p style="color:rgba(255,255,255,.8);font-size:13px;line-height:1.6;margin:0;">Margin keuntungan kompetitif untuk semua produk digital.</p></div>
-      <div style="background:rgba(255,255,255,.1);border-radius:16px;padding:32px;text-align:center;"><div style="font-size:2.5rem;margin-bottom:12px;">⚡</div><h3 style="font-weight:700;color:#fff;margin:0 0 8px;">Transaksi Cepat</h3><p style="color:rgba(255,255,255,.8);font-size:13px;line-height:1.6;margin:0;">Proses transaksi selesai dalam hitungan detik, 24 jam sehari.</p></div>
-      <div style="background:rgba(255,255,255,.1);border-radius:16px;padding:32px;text-align:center;"><div style="font-size:2.5rem;margin-bottom:12px;">🎧</div><h3 style="font-weight:700;color:#fff;margin:0 0 8px;">Support 24/7</h3><p style="color:rgba(255,255,255,.8);font-size:13px;line-height:1.6;margin:0;">Tim CS kami siap membantu kapan saja via WhatsApp dan live chat.</p></div>
+      <div style="background:rgba(255,255,255,.1);border-radius:16px;padding:32px;text-align:center;"><div style="font-size:2.5rem;margin-bottom:12px;">ðŸ’°</div><h3 style="font-weight:700;color:#fff;margin:0 0 8px;">Harga Terbaik</h3><p style="color:rgba(255,255,255,.8);font-size:13px;line-height:1.6;margin:0;">Margin keuntungan kompetitif untuk semua produk digital.</p></div>
+      <div style="background:rgba(255,255,255,.1);border-radius:16px;padding:32px;text-align:center;"><div style="font-size:2.5rem;margin-bottom:12px;">âš¡</div><h3 style="font-weight:700;color:#fff;margin:0 0 8px;">Transaksi Cepat</h3><p style="color:rgba(255,255,255,.8);font-size:13px;line-height:1.6;margin:0;">Proses transaksi selesai dalam hitungan detik, 24 jam sehari.</p></div>
+      <div style="background:rgba(255,255,255,.1);border-radius:16px;padding:32px;text-align:center;"><div style="font-size:2.5rem;margin-bottom:12px;">ðŸŽ§</div><h3 style="font-weight:700;color:#fff;margin:0 0 8px;">Support 24/7</h3><p style="color:rgba(255,255,255,.8);font-size:13px;line-height:1.6;margin:0;">Tim CS kami siap membantu kapan saja via WhatsApp dan live chat.</p></div>
     </div>
   </div>
 </section>
@@ -344,8 +344,8 @@ HTML;
 <section style="background:#f8fafc;padding:80px 20px;text-align:center;border-top:1px solid #e2e8f0;">
   <div style="max-width:600px;margin:0 auto;">
     <h2 style="font-size:2rem;font-weight:800;color:#0f172a;margin:0 0 16px;">Bergabung sebagai Agen Sekarang</h2>
-    <p style="color:#64748b;font-size:1rem;line-height:1.7;margin:0 0 32px;">Mulai bisnis digital Anda bersama MonetraPay. Gratis daftar, proses cepat, margin menguntungkan.</p>
-    <a href="/kontak" style="display:inline-block;background:#0D9488;color:#fff;padding:14px 40px;border-radius:12px;font-weight:700;font-size:1rem;text-decoration:none;">Daftar Sekarang →</a>
+    <p style="color:#64748b;font-size:1rem;line-height:1.7;margin:0 0 32px;">Mulai bisnis digital Anda bersama [Nama Aplikasi]. Gratis daftar, proses cepat, margin menguntungkan.</p>
+    <a href="/kontak" style="display:inline-block;background:#0D9488;color:#fff;padding:14px 40px;border-radius:12px;font-weight:700;font-size:1rem;text-decoration:none;">Daftar Sekarang â†’</a>
   </div>
 </section>
 

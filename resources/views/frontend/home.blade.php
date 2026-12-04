@@ -5,7 +5,7 @@
 @section('seo')
 @php
     $homeTitle = ($siteName ?? config('app.name')) . ' - Pulsa, PPOB, Top-Up Game & E-Money';
-    $homeDesc = $homepage['hero_subtitle'] ?? \App\Models\Setting::get('meta_description_default', 'seo') ?? 'MonetraPay - Aplikasi penjualan pulsa, PPOB, top-up game, dan e-money terpercaya.';
+    $homeDesc = $homepage['hero_subtitle'] ?? \App\Models\Setting::get('meta_description_default', 'seo') ?? 'Platform transaksi digital terpercaya untuk pulsa, PPOB, top-up game, dan e-money.';
     $homeUrl = url('/');
     $homeImage = !empty($homepage['hero_image'])
         ? url(Storage::url($homepage['hero_image']))
@@ -251,7 +251,7 @@
             <div class="animate-on-scroll order-1 lg:order-2 {{empty($homepage['about_image']) ? 'lg:col-span-2 text-center max-w-3xl mx-auto' : ''}}">
                 <span class="inline-block text-xs font-bold text-primary bg-primary/10 px-3 py-1.5 rounded-full uppercase tracking-widest mb-4">Tentang Kami</span>
                 <h2 class="text-3xl md:text-4xl font-extrabold text-slate-800 leading-tight mb-5">
-                    {{$homepage['about_title'] ?? 'Tentang MonetraPay'}}
+                    {{$homepage['about_title'] ?? 'Tentang Kami'}}
                 </h2>
                 @if(!empty($homepage['about_description']))
                 <p class="text-slate-500 leading-relaxed text-lg mb-6">{{$homepage['about_description']}}</p>
@@ -458,7 +458,7 @@
                 <div class="absolute top-6 right-6 text-primary/20">
                     <svg class="w-10 h-10" fill="currentColor" viewBox="0 0 24 24"><path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10H14.017zM0 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151C7.546 6.068 5.983 8.789 5.983 11h4v10H0z"/></svg>
                 </div>
-                <p class="text-slate-600 text-sm leading-relaxed mb-6">"{{ $homepage['testimonial_1_text'] ?? 'MonetraPay sangat membantu bisnis saya. Transaksi pulsa dan PPOB lancar 24 jam, margin kompetitif, dan saldo top-up langsung masuk.' }}"</p>
+                <p class="text-slate-600 text-sm leading-relaxed mb-6">"{{ $homepage['testimonial_1_text'] ?? 'Platform ini sangat membantu bisnis saya. Transaksi lancar 24 jam, margin kompetitif, dan saldo top-up langsung masuk.' }}"</p>
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white font-bold text-sm">{{ strtoupper(substr($homepage['testimonial_1_name'] ?? 'A', 0, 1)) }}</div>
                     <div>
@@ -515,7 +515,7 @@
                 {{ $homepage['cta_title'] ?? 'Siap Mengembangkan Bisnis Pulsa & PPOB?' }}
             </h2>
             <p class="text-lg md:text-xl text-slate-400 mb-10 leading-relaxed">
-                {{ $homepage['cta_description'] ?? 'Bergabung sebagai agen MonetraPay, kelola transaksi digital dalam satu dashboard, dan mulai dari deposit ringan.' }}
+                {{ $homepage['cta_description'] ?? 'Bergabung sekarang, kelola transaksi digital dalam satu dashboard, dan mulai dari deposit ringan.' }}
             </p>
             <a href="{{ $homepage['cta_button_url'] ?? url('/kontak') }}"
                class="btn-scale inline-flex items-center px-10 py-4 bg-secondary text-white font-bold rounded-xl hover:bg-secondary-dark transition-colors duration-200 shadow-lg shadow-secondary/30 text-lg">
@@ -560,7 +560,7 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/>
                                 </svg>
                             </div>
-                            <span class="text-xs text-slate-400 font-medium">MonetraPay Blog</span>
+                            <span class="text-xs text-slate-400 font-medium">Blog</span>
                         </div>
                     </div>
                     @endif

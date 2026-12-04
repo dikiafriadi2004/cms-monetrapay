@@ -46,7 +46,7 @@ class DatabaseSeeder extends Seeder
         $this->command->table(
             ['Item', 'Keterangan'],
             [
-                ['Admin Login',  env('ADMIN_EMAIL', 'admin@monetrapay.com')],
+                ['Admin Login',  env('ADMIN_EMAIL', 'admin@example.com')],
                 ['Password',     env('ADMIN_PASSWORD') ? '(dari .env ADMIN_PASSWORD)' : 'password'],
                 ['Admin URL',    url('/admin/dashboard')],
                 ['Frontend URL', url('/')],

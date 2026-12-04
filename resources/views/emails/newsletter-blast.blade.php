@@ -1,6 +1,6 @@
-@php
+﻿@php
     $siteName = \App\Models\Setting::get('site_name', 'general') ?? config('app.name');
-    $siteUrl = config('app.url', 'https://monetrapay.com');
+    $siteUrl = config('app.url', url('/'));
     $unsubToken = $subscriber->confirmation_token ?? '';
     $unsubUrl = $unsubscribeUrl ?? ($unsubToken ? url(route('newsletter.unsubscribe', $unsubToken, false)) : '#');
     $logoPath = \App\Models\Setting::get('logo', 'general');

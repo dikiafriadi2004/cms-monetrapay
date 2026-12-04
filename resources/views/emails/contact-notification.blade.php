@@ -1,8 +1,8 @@
-@php
+﻿@php
     $siteName = \App\Models\Setting::get('site_name', 'general') ?? config('app.name');
     $adminUrl = url('/admin/contacts/' . $submission->id);
     $waNumber = preg_replace('/^0/', '62', preg_replace('/[^0-9]/', '', $submission->phone));
-    $siteUrl = config('app.url', 'https://monetrapay.com');
+    $siteUrl = config('app.url', url('/'));
     $logoPath = \App\Models\Setting::get('logo', 'general');
     $logoUrl = $logoPath ? url(\Illuminate\Support\Facades\Storage::url($logoPath)) : null;
 @endphp
