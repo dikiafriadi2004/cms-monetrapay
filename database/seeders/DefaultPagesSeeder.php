@@ -199,7 +199,7 @@ HTML;
     </div>
     <div style="flex:0 0 360px;display:flex;justify-content:center;">
       <div style="width:320px;height:320px;background:#e6f7f5;border-radius:24px;display:flex;align-items:center;justify-content:center;position:relative;">
-        <div style="font-size:3rem;font-weight:800;"><span style="color:#0D9488;">[Nama</span><span style="color:#F59E0B;"> Aplikasi]</span></div>
+        <div style="font-size:3rem;font-weight:800;"><span style="color:#0D9488;">[Nama Aplikasi]</span></div>
         <div style="position:absolute;top:-12px;right:-12px;width:64px;height:64px;background:#fff7ed;border-radius:12px;opacity:.8;"></div>
         <div style="position:absolute;bottom:-10px;left:-10px;width:48px;height:48px;background:#e6f7f5;border-radius:10px;opacity:.8;"></div>
       </div>
