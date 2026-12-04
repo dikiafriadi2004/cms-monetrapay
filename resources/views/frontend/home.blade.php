@@ -127,20 +127,20 @@
                 {{-- Stats --}}
                 <div class="flex flex-wrap items-center gap-0 pt-6 border-t border-slate-200">
                     <div class="pr-6 mr-6 border-r border-slate-200">
-                        <p class="text-2xl font-extrabold text-slate-800">{{ $homepage['stat_1_value'] ?? '100K+' }}</p>
+                        <p class="text-2xl font-extrabold text-slate-800">{{ $homepage['stat_1_value'] ?? '0+' }}</p>
                         <p class="text-xs text-slate-500 mt-0.5 font-medium">{{ $homepage['stat_1_label'] ?? 'Pengguna Aktif' }}</p>
                     </div>
                     <div class="pr-6 mr-6 border-r border-slate-200">
-                        <p class="text-2xl font-extrabold text-slate-800">{{ $homepage['stat_2_value'] ?? '500+' }}</p>
-                        <p class="text-xs text-slate-500 mt-0.5 font-medium">{{ $homepage['stat_2_label'] ?? 'Produk Digital' }}</p>
+                        <p class="text-2xl font-extrabold text-slate-800">{{ $homepage['stat_2_value'] ?? '0+' }}</p>
+                        <p class="text-xs text-slate-500 mt-0.5 font-medium">{{ $homepage['stat_2_label'] ?? 'Produk Tersedia' }}</p>
                     </div>
                     <div class="pr-6 mr-6 border-r border-slate-200">
                         <p class="text-2xl font-extrabold text-slate-800">{{ $homepage['stat_3_value'] ?? '99.9%' }}</p>
-                        <p class="text-xs text-slate-500 mt-0.5 font-medium">{{ $homepage['stat_3_label'] ?? 'Uptime Server' }}</p>
+                        <p class="text-xs text-slate-500 mt-0.5 font-medium">{{ $homepage['stat_3_label'] ?? 'Uptime' }}</p>
                     </div>
                     <div>
                         <p class="text-2xl font-extrabold text-slate-800">{{ $homepage['stat_4_value'] ?? '24/7' }}</p>
-                        <p class="text-xs text-slate-500 mt-0.5 font-medium">{{ $homepage['stat_4_label'] ?? 'Support' }}</p>
+                        <p class="text-xs text-slate-500 mt-0.5 font-medium">{{ $homepage['stat_4_label'] ?? 'Dukungan' }}</p>
                     </div>
                 </div>
             </div>
@@ -384,20 +384,20 @@
     <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-2 md:grid-cols-4 gap-8 lg:gap-12">
             <div class="text-center animate-on-scroll">
-                <p class="text-3xl md:text-4xl lg:text-5xl font-extrabold text-white mb-2">{{ $homepage['statsbar_1_value'] ?? '100.000' }}</p>
-                <p class="text-sm text-slate-400 font-medium">{{ $homepage['statsbar_1_label'] ?? 'Pengguna Aktif' }}</p>
+                <p class="text-3xl md:text-4xl lg:text-5xl font-extrabold text-white mb-2">{{ $homepage['statsbar_1_value'] ?? '0+' }}</p>
+                <p class="text-sm text-slate-400 font-medium">{{ $homepage['statsbar_1_label'] ?? 'Agen Aktif' }}</p>
             </div>
             <div class="text-center animate-on-scroll delay-100">
-                <p class="text-3xl md:text-4xl lg:text-5xl font-extrabold text-white mb-2">{{ $homepage['statsbar_2_value'] ?? '500' }}</p>
-                <p class="text-sm text-slate-400 font-medium">{{ $homepage['statsbar_2_label'] ?? 'Produk Digital' }}</p>
+                <p class="text-3xl md:text-4xl lg:text-5xl font-extrabold text-white mb-2">{{ $homepage['statsbar_2_value'] ?? '0+' }}</p>
+                <p class="text-sm text-slate-400 font-medium">{{ $homepage['statsbar_2_label'] ?? 'Total Transaksi' }}</p>
             </div>
             <div class="text-center animate-on-scroll delay-200">
                 <p class="text-3xl md:text-4xl lg:text-5xl font-extrabold text-primary mb-2">{{ $homepage['statsbar_3_value'] ?? '99.9%' }}</p>
-                <p class="text-sm text-slate-400 font-medium">{{ $homepage['statsbar_3_label'] ?? 'Uptime Server' }}</p>
+                <p class="text-sm text-slate-400 font-medium">{{ $homepage['statsbar_3_label'] ?? 'Uptime' }}</p>
             </div>
             <div class="text-center animate-on-scroll delay-300">
                 <p class="text-3xl md:text-4xl lg:text-5xl font-extrabold text-secondary mb-2">{{ $homepage['statsbar_4_value'] ?? '24/7' }}</p>
-                <p class="text-sm text-slate-400 font-medium">{{ $homepage['statsbar_4_label'] ?? 'Customer Support' }}</p>
+                <p class="text-sm text-slate-400 font-medium">{{ $homepage['statsbar_4_label'] ?? 'Dukungan' }}</p>
             </div>
         </div>
     </div>
