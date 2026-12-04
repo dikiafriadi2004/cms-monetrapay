@@ -17,7 +17,7 @@ class SendNewsletterCampaign implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     public int $timeout = 300;
-    public int $tries = 3;
+    public int $tries = 1;
 
     public function __construct(
         public NewsletterCampaign $campaign,
@@ -65,5 +65,17 @@ class SendNewsletterCampaign implements ShouldQueue
                 'sent_count' => $sent,
             ]);
         }
+    }
+
+    public function failed(\Throwable $e): void
+    {
+        $this->campaign->update([
+            'status'  => 'failed',
+            'sent_at' => null,
+        ]);
+        \Illuminate\Support\Facades\Log::error('Newsletter campaign job failed', [
+            'campaign_id' => $this->campaign->id,
+            'error' => $e->getMessage(),
+        ]);
     }
 }

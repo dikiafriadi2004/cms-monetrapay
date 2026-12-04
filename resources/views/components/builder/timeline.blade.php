@@ -3,7 +3,7 @@
     $sectionTitle    = $content['section_title']    ?? 'Tumbuh selangkah demi selangkah';
     $sectionSubtitle = $content['section_subtitle'] ?? 'Dari sebuah ide sederhana, kami berkembang menjadi platform yang dipercaya jutaan pengguna.';
     $items = $content['items'] ?? [
-        ['year'=>'2019','color'=>'#0D9488','title'=>'Didirikan','desc'=>'MonetraPay lahir dengan visi menyederhanakan transaksi digital di Indonesia.'],
+        ['year'=>'2019','color'=>'#0D9488','title'=>'Berdiri','desc'=>'Platform ini berdiri dengan visi menyederhanakan transaksi digital.'],
         ['year'=>'2020','color'=>'#F59E0B','title'=>'Ekspansi Produk','desc'=>'Menambahkan layanan PPOB dan pembayaran tagihan untuk memperluas jangkauan.'],
         ['year'=>'2021','color'=>'#8B5CF6','title'=>'Jaringan Agen','desc'=>'Membangun jaringan agen pertama dengan lebih dari 1.000 mitra aktif.'],
         ['year'=>'2022','color'=>'#3B82F6','title'=>'Perizinan Resmi','desc'=>'Mendapatkan izin resmi dari Bank Indonesia sebagai penyelenggara PPOB.'],

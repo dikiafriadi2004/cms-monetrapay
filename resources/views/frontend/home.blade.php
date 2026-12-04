@@ -115,12 +115,12 @@
                     </a>
 
                     {{-- Lihat Layanan --}}
-                    <a href="{{ url('/layanan') }}"
+                    <a href="{{ $homepage['hero_cta_url'] ?? '/layanan' }}"
                        class="inline-flex items-center gap-2 px-6 py-3.5 text-primary font-semibold text-sm rounded-2xl border-2 border-primary/30 hover:border-primary hover:bg-primary/5 transition-all duration-200">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
                         </svg>
-                        Lihat Layanan
+                        {{ $homepage['hero_cta_text'] ?? 'Lihat Layanan' }}
                     </a>
                 </div>
 

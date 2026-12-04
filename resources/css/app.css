@@ -862,7 +862,7 @@ html.dark .img-skeleton {
 
     /* Show URL in title area */
     body::before {
-        content: "MonetraPay — " attr(data-url);
+        content: attr(data-url);
         display: block;
         font-size: 9pt;
         color: #888;

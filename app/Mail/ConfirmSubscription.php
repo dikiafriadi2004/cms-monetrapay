@@ -23,6 +23,7 @@ class ConfirmSubscription extends Mailable implements ShouldQueue
 
     public function content(): Content
     {
+        app(\App\Services\MailConfigService::class)->apply();
         return new Content(view: 'emails.newsletter-confirm');
     }
 }

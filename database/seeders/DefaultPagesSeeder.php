@@ -11,6 +11,8 @@ class DefaultPagesSeeder extends Seeder
 
     public function run(): void
     {
+        $siteName = config('app.name');
+
         // ── 1. HALAMAN KONTAK ────────────────────────────────────────
         $kontakCss = "@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap'); * { box-sizing: border-box; } input:focus, textarea:focus, select:focus { border-color: #0D9488 !important; box-shadow: 0 0 0 3px rgba(13,148,136,.1); }";
 
@@ -21,11 +23,11 @@ class DefaultPagesSeeder extends Seeder
                 'status'           => 'published',
                 'template'         => 'default',
                 'use_page_builder' => false,
-                'meta_title'       => 'Hubungi Kami — [Nama Aplikasi]',
-                'meta_description' => 'Hubungi tim [Nama Aplikasi] untuk pertanyaan, pendaftaran agen, atau informasi layanan.',
+                'meta_title'       => 'Hubungi Kami — ' . $siteName,
+                'meta_description' => 'Hubungi tim ' . $siteName . ' untuk pertanyaan, pendaftaran agen, atau informasi layanan.',
                 'gjs_css'          => $kontakCss,
                 'gjs_components'   => null,
-                'content'          => $this->kontakHtml(),
+                'content'          => str_replace('[Nama Aplikasi]', $siteName, $this->kontakHtml()),
             ]
         );
 
@@ -37,11 +39,11 @@ class DefaultPagesSeeder extends Seeder
                 'status'           => 'published',
                 'template'         => 'default',
                 'use_page_builder' => false,
-                'meta_title'       => 'Tentang [Nama Aplikasi] — Transaksi Digital Terpercaya',
-                'meta_description' => '[Nama Aplikasi] adalah platform transaksi digital terpercaya untuk agen pulsa, PPOB, top-up game, dan e-wallet di Indonesia.',
+                'meta_title'       => 'Tentang ' . $siteName . ' — Transaksi Digital Terpercaya',
+                'meta_description' => $siteName . ' adalah platform transaksi digital terpercaya untuk agen pulsa, PPOB, top-up game, dan e-wallet di Indonesia.',
                 'gjs_css'          => $this->baseCss,
                 'gjs_components'   => null,
-                'content'          => $this->tentangHtml(),
+                'content'          => str_replace('[Nama Aplikasi]', $siteName, $this->tentangHtml()),
             ]
         );
 
@@ -53,11 +55,11 @@ class DefaultPagesSeeder extends Seeder
                 'status'           => 'published',
                 'template'         => 'default',
                 'use_page_builder' => false,
-                'meta_title'       => 'Layanan [Nama Aplikasi] — Pulsa, PPOB, Game & E-Wallet',
+                'meta_title'       => 'Layanan ' . $siteName . ' — Pulsa, PPOB, Game & E-Wallet',
                 'meta_description' => 'Semua kebutuhan transaksi digital dalam satu platform: pulsa, PPOB, top-up game, dan e-wallet.',
                 'gjs_css'          => $this->baseCss,
                 'gjs_components'   => null,
-                'content'          => $this->layananHtml(),
+                'content'          => str_replace('[Nama Aplikasi]', $siteName, $this->layananHtml()),
             ]
         );
 
