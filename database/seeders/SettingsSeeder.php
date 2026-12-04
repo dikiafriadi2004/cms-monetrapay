@@ -72,6 +72,8 @@ class SettingsSeeder extends Seeder
             ['group' => 'homepage', 'key' => 'hero_subtitle',      'value' => 'Platform terlengkap untuk penjualan pulsa, pembayaran PPOB, top-up game, dan e-money. Mulai bisnis digital Anda sekarang dengan modal minimal.'],
             ['group' => 'homepage', 'key' => 'hero_cta_text',      'value' => 'Daftar Jadi Agen'],
             ['group' => 'homepage', 'key' => 'hero_cta_url',       'value' => '/kontak'],
+            ['group' => 'homepage', 'key' => 'app_store_url',    'value' => ''],
+            ['group' => 'homepage', 'key' => 'play_store_url',   'value' => ''],
             ['group' => 'homepage', 'key' => 'hero_image',         'value' => null],
 
             // ── HOMEPAGE STATS (Hero) ─────────────────────────────────
