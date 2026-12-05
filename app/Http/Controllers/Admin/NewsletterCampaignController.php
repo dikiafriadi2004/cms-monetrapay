@@ -75,7 +75,9 @@ class NewsletterCampaignController extends Controller
         // Apply latest mail config
         app(MailConfigService::class)->apply();
         // Mark sending while the batch is queued; final status/sent_count
-        // are set by the batch's then() callback after all jobs finish.
+        // are set by the batch's finally() callback, which runs once every
+        // job has either succeeded or failed (then() would never fire when
+        // any job fails permanently, leaving the campaign stuck at sending).
         $campaign->update([
             'status' => 'sending',
             'recipients_count' => $subscribers->count(),
@@ -91,9 +93,14 @@ class NewsletterCampaignController extends Controller
         Bus::batch($jobs)
             ->name("newsletter-campaign-{$campaignId}")
             ->allowFailure()
-            ->then(function (Batch $batch) use ($campaignId, $total) {
+            ->finally(function (Batch $batch) use ($campaignId, $total) {
                 $campaign = NewsletterCampaign::find($campaignId);
                 if (! $campaign) {
+                    return;
+                }
+                // Guard: per-job failed() may have already finalized the
+                // campaign as failed; only finalize if still sending.
+                if ($campaign->status !== 'sending') {
                     return;
                 }
                 $failed = $batch->failedJobs();
