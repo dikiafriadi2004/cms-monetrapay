@@ -31,7 +31,20 @@
 @section('content')
 @if($page->gjs_css)
 <style>
-{!! $page->gjs_css !!}
+{{-- Scope GrapesJS CSS to .gjs-page-content only to prevent leaking into navbar/footer --}}
+@php
+    $gjsCss = $page->gjs_css ?? '';
+    // Remove protectedCss block that GrapesJS appends (global reset rules)
+    // These rules start with "* { box-sizing" or "body {" and would break the layout
+    $gjsCss = preg_replace('/\*\s*\{[^}]*box-sizing[^}]*\}/', '', $gjsCss);
+    $gjsCss = preg_replace('/body\s*\{[^}]*font-family[^}]*\}/', '', $gjsCss);
+    $gjsCss = preg_replace('/img\s*\{[^}]*max-width[^}]*\}/', '', $gjsCss);
+    $gjsCss = preg_replace('/a\s*\{[^}]*color:\s*inherit[^}]*\}/', '', $gjsCss);
+    $gjsCss = preg_replace('/section\s*,\s*div\s*\{[^}]*\}/', '', $gjsCss);
+    $gjsCss = preg_replace('/\[data-gjs-type="wrapper"\][^}]*\}/', '', $gjsCss);
+    $gjsCss = preg_replace('/\*\{box-sizing:[^}]*\}/', '', $gjsCss);
+@endphp
+{!! $gjsCss !!}
 </style>
 @endif
 

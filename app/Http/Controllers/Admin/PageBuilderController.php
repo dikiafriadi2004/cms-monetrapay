@@ -246,9 +246,19 @@ class PageBuilderController extends Controller
             $cleanHtml = $this->sanitizeBuilderHtml($validated['gjs_html'] ?? '');
 
             // Sanitize CSS: prevent </style> injection and javascript: in values
+            // Also strip protectedCss global rules that GrapesJS appends
+            // (body reset, * box-sizing, etc.) — these break frontend layout
             $rawCss = $validated['gjs_css'] ?? '';
             $cleanCss = preg_replace('/<\/style\s*>/i', '', $rawCss);
             $cleanCss = preg_replace('/javascript\s*:/i', '', $cleanCss);
+            // Strip global reset rules that GrapesJS injects from protectedCss
+            $cleanCss = preg_replace('/\*\s*\{[^}]*box-sizing[^}]*\}/s', '', $cleanCss);
+            $cleanCss = preg_replace('/body\s*\{[^}]*font-family[^}]*\}/s', '', $cleanCss);
+            $cleanCss = preg_replace('/img\s*\{[^}]*max-width[^}]*\}/s', '', $cleanCss);
+            $cleanCss = preg_replace('/a\s*\{[^}]*color:\s*inherit[^}]*\}/s', '', $cleanCss);
+            $cleanCss = preg_replace('/section\s*,\s*div\s*\{[^}]*\}/s', '', $cleanCss);
+            $cleanCss = preg_replace('/\[data-gjs-type="wrapper"\][^}]*\}/s', '', $cleanCss);
+            $cleanCss = preg_replace('/\*\{box-sizing:[^}]*\}/s', '', $cleanCss);
 
             // gjs_components and gjs_styles are JSON strings (GrapesJS project data),
             // not HTML — do not run the HTML sanitizer on them or it will corrupt
