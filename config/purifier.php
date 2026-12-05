@@ -51,6 +51,14 @@ return [
         ],
         // Profile for GrapesJS / page-builder content — richer tag/attribute set.
         // Scripts, on* handlers, and javascript: URIs are still blocked by HTMLPurifier.
+        //
+        // NOTE: This profile is NOT called by any current code path.
+        // PageBuilderController::grapesjsSave() uses a custom sanitizeBuilderHtml()
+        // method instead (HTMLPurifier's HTML 4.01 doctype cannot handle modern
+        // layout elements/CSS without crashing with E_USER_WARNING).
+        // This profile is kept for reference only; do not add callers that rely on
+        // it allowing the form/input elements below — they are present for
+        // completeness but are not exercised in production.
         'page_builder' => [
             'HTML.Doctype' => 'HTML 4.01 Transitional',
             'HTML.Allowed' =>

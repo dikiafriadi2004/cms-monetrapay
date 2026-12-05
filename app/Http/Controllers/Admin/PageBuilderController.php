@@ -249,11 +249,38 @@ class PageBuilderController extends Controller
             $cleanCss = preg_replace('/<\/style\s*>/i', '', $rawCss);
             $cleanCss = preg_replace('/javascript\s*:/i', '', $cleanCss);
 
+            // gjs_components and gjs_styles are JSON strings (GrapesJS project data),
+            // not HTML — do not run the HTML sanitizer on them or it will corrupt
+            // JSON keys/values that contain substrings like "onChange" or "javascript:".
+            // Validate that they are either empty or parseable JSON objects/arrays.
+            $gjsComponents = $validated['gjs_components'] ?? '';
+            $gjsStyles     = $validated['gjs_styles'] ?? '';
+
+            if ($gjsComponents !== '') {
+                $decoded = json_decode($gjsComponents, true);
+                if (json_last_error() !== JSON_ERROR_NONE) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Data komponen tidak valid (bukan JSON): ' . json_last_error_msg(),
+                    ], 422);
+                }
+            }
+
+            if ($gjsStyles !== '') {
+                $decoded = json_decode($gjsStyles, true);
+                if (json_last_error() !== JSON_ERROR_NONE) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Data styles tidak valid (bukan JSON): ' . json_last_error_msg(),
+                    ], 422);
+                }
+            }
+
             $page->update([
                 'content'          => $cleanHtml,
                 'gjs_css'          => $cleanCss,
-                'gjs_components'   => $this->sanitizeBuilderHtml($validated['gjs_components'] ?? ''),
-                'gjs_styles'       => $this->sanitizeBuilderHtml($validated['gjs_styles'] ?? ''),
+                'gjs_components'   => $gjsComponents,
+                'gjs_styles'       => $gjsStyles,
                 'use_page_builder' => true, // Mark as GrapesJS page only when actually saved
             ]);
 
