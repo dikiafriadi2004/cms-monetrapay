@@ -17,7 +17,13 @@
             </div>
         </div>
         <div class="flex items-center gap-2">
-            @if(!$campaign->isSent())
+            @if($campaign->isSending())
+            {{-- Status: sedang dikirim — sembunyikan tombol kirim dan hapus --}}
+            <span class="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-50 border border-blue-200 text-blue-700 text-sm font-semibold rounded-xl">
+                <svg class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                Sedang Dikirim...
+            </span>
+            @elseif(!$campaign->isSent())
             <form method="POST" action="{{ route('admin.newsletter.campaigns.send', $campaign) }}"
                   onsubmit="return confirm('Kirim newsletter ke {{ $activeCount }} subscriber aktif? Tidak bisa dibatalkan setelah dikirim.')">
                 @csrf

@@ -38,4 +38,9 @@ class NewsletterCampaign extends Model
     {
         return $this->status === 'sent';
     }
+
+    public function isSending(): bool
+    {
+        return $this->status === 'sending';
+    }
 }

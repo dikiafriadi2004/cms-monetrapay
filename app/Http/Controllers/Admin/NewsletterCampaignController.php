@@ -68,6 +68,10 @@ class NewsletterCampaignController extends Controller
         if ($campaign->isSent()) {
             return $this->respondError('Kampanye ini sudah pernah dikirim.');
         }
+
+        if ($campaign->isSending()) {
+            return $this->respondError('Kampanye ini sedang dalam proses pengiriman. Mohon tunggu hingga selesai.');
+        }
         $subscribers = NewsletterSubscriber::active()->get();
         if ($subscribers->isEmpty()) {
             return $this->respondError('Tidak ada subscriber aktif untuk menerima newsletter.');
