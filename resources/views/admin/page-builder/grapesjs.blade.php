@@ -12,8 +12,11 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Visual Editor — {{ $page->title }}</title>
 
-    {{-- GrapesJS Core (hosted locally via npm/vite) --}}
-    @vite(['resources/js/grapesjs-editor.js'])
+    {{-- GrapesJS Core --}}
+    <link href="https://unpkg.com/grapesjs@0.21.7/dist/css/grapes.min.css" rel="stylesheet">
+    <script src="https://unpkg.com/grapesjs@0.21.7/dist/grapes.min.js"></script>
+    <script src="https://unpkg.com/grapesjs-preset-webpage@1.0.2/dist/index.js"></script>
+    <script src="https://unpkg.com/grapesjs-blocks-basic@0.9.4/dist/index.js"></script>
 
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
