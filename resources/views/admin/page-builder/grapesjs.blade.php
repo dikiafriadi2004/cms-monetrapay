@@ -449,6 +449,134 @@ function loadRecentAssetsFromFileManager() {
 }
 
 // -----------------------------------------------
+// Custom RTE buttons: link & unlink
+// -----------------------------------------------
+// Root cause: GrapesJS preset-webpage includes a default "link" RTE button
+// that calls execCommand('createLink') without first saving the selection.
+// When the toolbar button is clicked the selection collapses, so the command
+// does nothing. The fix stores the selection range before the button is
+// focused, then restores it before applying the link URL.
+// -----------------------------------------------
+
+// Remove the default link button added by any preset so our custom one takes its place
+try { editor.RichTextEditor.remove('link'); } catch(e) {}
+
+editor.RichTextEditor.add('link', {
+    icon: '<span style="transform:scale(.85);display:inline-block;font-style:normal;" title="Tambah Link">🔗</span>',
+    attributes: { title: 'Tambah Link' },
+    result: function(rte, action) {
+        // Restore any saved selection (the button click can steal focus)
+        var sel = window.getSelection();
+        if (rte._savedRange && sel) {
+            try {
+                sel.removeAllRanges();
+                sel.addRange(rte._savedRange);
+            } catch(e) {}
+        }
+
+        // Check if cursor is already inside a link
+        var existingUrl = '';
+        try {
+            var node = sel && sel.anchorNode;
+            var el = node ? (node.nodeType === 1 ? node : node.parentElement) : null;
+            var anchor = el ? el.closest('a') : null;
+            if (anchor) existingUrl = anchor.getAttribute('href') || '';
+        } catch(e) {}
+
+        var url = window.prompt('Masukkan URL link:\n(Contoh: https://example.com, mailto:email@example.com, tel:+6281234567890)', existingUrl || 'https://');
+        if (url === null) return; // user cancelled
+        url = url.trim();
+        if (url === '' || url === 'https://') return;
+
+        // Validate / normalise: allow https://, http://, mailto:, tel:, wa.me, /relative
+        var isValid = /^(https?:\/\/|mailto:|tel:|wa\.me\/|\/)/.test(url);
+        if (!isValid) {
+            url = 'https://' + url;
+        }
+
+        // Re-restore selection before execCommand (prompt steals focus)
+        if (rte._savedRange && sel) {
+            try {
+                sel.removeAllRanges();
+                sel.addRange(rte._savedRange);
+            } catch(e) {}
+        }
+
+        rte.exec('createLink', url);
+
+        // Make link open in new tab if external
+        try {
+            var linkEl = sel.anchorNode;
+            var linkParent = linkEl ? (linkEl.nodeType === 1 ? linkEl : linkEl.parentElement) : null;
+            var newAnchor = linkParent ? linkParent.closest('a') : null;
+            if (newAnchor && /^https?:\/\//.test(url)) {
+                newAnchor.setAttribute('target', '_blank');
+                newAnchor.setAttribute('rel', 'noopener noreferrer');
+            }
+        } catch(e) {}
+    }
+});
+
+editor.RichTextEditor.add('unlink', {
+    icon: '<span style="transform:scale(.85);display:inline-block;font-style:normal;" title="Hapus Link">🔗✕</span>',
+    attributes: { title: 'Hapus Link' },
+    result: function(rte) {
+        rte.exec('unlink');
+    }
+});
+
+// Save selection on mousedown so the link button click doesn't lose it
+editor.on('rteToolbarShow', function(el) {
+    var iframe = editor.Canvas.getFrameEl ? editor.Canvas.getFrameEl() : null;
+    var targetDoc = iframe ? iframe.contentDocument : document;
+    if (!targetDoc) return;
+
+    targetDoc.addEventListener('mousedown', function saveSelectionHandler(e) {
+        var sel = targetDoc.defaultView ? targetDoc.defaultView.getSelection() : null;
+        if (!sel || sel.rangeCount === 0) return;
+        var range = sel.getRangeAt(0);
+        // Store on the rte object so the button result callback can retrieve it
+        if (editor.RichTextEditor && editor.RichTextEditor.getToolbarEl) {
+            // attach to current rte instance via a closure variable
+            window.__gjsLastRange = range.cloneRange();
+        }
+    }, { once: false, capture: true });
+});
+
+// Patch rte._savedRange via the rteToolbarShow event which exposes the rte object
+editor.on('component:selected', function() {
+    var rte = editor.RichTextEditor;
+    if (!rte) return;
+    // Monkey-patch the existing add so that result callbacks can access saved range
+    var iframe = editor.Canvas.getFrameEl ? editor.Canvas.getFrameEl() : null;
+    var frameWin = iframe ? iframe.contentWindow : null;
+    if (!frameWin) return;
+
+    frameWin.document.addEventListener('selectionchange', function() {
+        var sel = frameWin.getSelection();
+        if (sel && sel.rangeCount > 0) {
+            window.__gjsLastRange = sel.getRangeAt(0).cloneRange();
+        }
+    });
+});
+
+// Override the link button result to inject _savedRange from __gjsLastRange
+// (simpler: patch via RTE enable event)
+editor.on('rte:enable', function(view, rte) {
+    if (!rte) return;
+    // Save selection on every selectionchange inside the editable element
+    var el = rte.el;
+    if (!el) return;
+    var ownerDoc = el.ownerDocument;
+    ownerDoc.addEventListener('selectionchange', function() {
+        var sel = ownerDoc.defaultView ? ownerDoc.defaultView.getSelection() : null;
+        if (sel && sel.rangeCount > 0) {
+            rte._savedRange = sel.getRangeAt(0).cloneRange();
+        }
+    });
+});
+
+// -----------------------------------------------
 // Add custom page builder blocks
 // -----------------------------------------------
 monetraBlocks.forEach(function(block) {
@@ -487,21 +615,30 @@ function loadContent() {
     .then(function(res) { return res.json(); })
     .then(function(data) {
         if (data.success) {
+            var loadedFromProject = false;
             if (data.gjs_components && data.gjs_components.length > 2) {
                 try {
                     var projectData = JSON.parse(data.gjs_components);
-                    editor.loadProjectData(projectData);
-                } catch (e) {
-                    if (data.gjs_html) {
-                        editor.setComponents(data.gjs_html);
+                    // Real GrapesJS project data (pages/styles); legacy content
+                    // was stored as plain HTML, which never parses to an object
+                    if (projectData && typeof projectData === 'object' && (projectData.pages || projectData.styles)) {
+                        editor.loadProjectData(projectData);
+                        loadedFromProject = true;
                     }
+                } catch (e) {
+                    // Legacy: gjs_components stored as plain HTML — fall through
                 }
-            } else if (data.gjs_html) {
-                // Load HTML directly — GrapesJS will parse it into components
-                editor.setComponents(data.gjs_html);
             }
-            // Don't set gjs_css as editor style — it's just the @import font,
-            // which is already handled by protectedCss + canvas.styles
+            if (!loadedFromProject) {
+                if (data.gjs_html) {
+                    editor.setComponents(data.gjs_html);
+                }
+                // Re-attach stored CSS as editor styles so a re-save keeps
+                // the page's class-based styling instead of wiping it
+                if (data.gjs_css) {
+                    editor.setStyle(data.gjs_css);
+                }
+            }
         }
     })
     .catch(function(e) {

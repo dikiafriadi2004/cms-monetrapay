@@ -19,9 +19,23 @@ class PageFrontController extends Controller
      */
     public function show(string $slug)
     {
-        $page = Page::where('slug', $slug)
-            ->where('status', 'published')
-            ->first();
+        $segments = array_values(array_filter(explode('/', trim($slug, '/'))));
+        $page = null;
+        $parentId = null;
+        foreach ($segments as $i => $segment) {
+            $query = Page::where('slug', $segment)
+                ->where('status', 'published');
+            // First segment: allow top-level and (back-compat) direct child slug;
+            // subsequent segments must be children of the previous page.
+            if ($i > 0) {
+                $query->where('parent_id', $parentId);
+            }
+            $page = $query->first();
+            if (! $page) {
+                break;
+            }
+            $parentId = $page->id;
+        }
 
         // Page not found — show a graceful "coming soon" page instead of 500
         if (! $page) {
@@ -142,25 +156,32 @@ class PageFrontController extends Controller
     protected function buildBreadcrumbs(Page $page): array
     {
         $items = [];
-        $current = $page;
 
-        // Collect ancestors
+        // Collect ancestors (with slug path for hierarchical URLs)
+        $current = $page;
         $ancestors = [];
+        $ancestorSlugs = [];
         $maxDepth = 10; // Prevent infinite loops
         while ($current->parent_id && $maxDepth-- > 0) {
-            $current = Page::find($current->parent_id);
-            if ($current) {
-                $ancestors[] = [
-                    'label' => $current->title,
-                    'url' => route('page.show', $current->slug),
-                ];
-            } else {
+            $parent = Page::find($current->parent_id);
+            if (! $parent) {
                 break;
             }
+            array_unshift($ancestorSlugs, $parent);
+            $current = $parent;
+        }
+        // Build URLs cumulatively top-down (each ancestor links to its own path)
+        $path = [];
+        foreach ($ancestorSlugs as $ancestor) {
+            $path[] = $ancestor->slug;
+            $ancestors[] = [
+                'label' => $ancestor->title,
+                'url' => url('/' . implode('/', $path)),
+            ];
         }
 
-        // Reverse to get top-down order
-        $items = array_reverse($ancestors);
+        // Ancestors are already in top-down order — use directly
+        $items = $ancestors;
 
         // Add current page (last item, not linked)
         $items[] = ['label' => $page->title, 'url' => ''];

@@ -206,15 +206,6 @@ if (app()->environment('local', 'staging', 'development')) {
         $unsubscribeUrl = url('/newsletter/unsubscribe/preview-token');
         return view('emails.newsletter-blast', compact('campaign', 'subscriber', 'unsubscribeUrl'));
     })->name('newsletter-blast');
-
-    Route::get('newsletter-confirm', function () {
-        $subscriber = (object)[
-            'name'               => 'John Doe',
-            'email'              => 'demo@example.com',
-            'confirmation_token' => 'preview-confirm-token-123',
-        ];
-        return view('emails.newsletter-confirm', compact('subscriber'));
-    })->name('newsletter-confirm');
 });
 }
 
@@ -531,4 +522,4 @@ Route::get('/download', [PageFrontController::class, 'show'])->defaults('slug', 
 | Static Page Route (catch-all, must be LAST)
 |--------------------------------------------------------------------------
 */
-Route::get('/{slug}', [PageFrontController::class, 'show'])->name('page.show')->where('slug', '(?!admin$|login$|logout$|register$|search$|sitemap\.xml$|robots\.txt$|feed\.xml$|rss$|newsletter$)[a-z0-9][a-z0-9\-\/]*');
+Route::get('/{slug}', [PageFrontController::class, 'show'])->name('page.show')->where('slug', '(?!admin|login|logout|register|search|sitemap|robots|feed|rss|newsletter)[a-z0-9][a-z0-9\/\-]*');

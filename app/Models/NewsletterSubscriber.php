@@ -56,6 +56,9 @@ class NewsletterSubscriber extends Model
             if (empty($subscriber->confirmation_token)) {
                 $subscriber->confirmation_token = Str::random(64);
             }
+            if (empty($subscriber->unsubscribe_token)) {
+                $subscriber->unsubscribe_token = Str::random(64);
+            }
         });
     }
 

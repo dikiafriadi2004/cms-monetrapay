@@ -11,11 +11,52 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
-use Mews\Purifier\Facades\Purifier;
 
 class PageBuilderController extends Controller
 {
     use RespondsWithError, AuthorizesRequests;
+
+    /**
+     * Sanitize HTML saved from the GrapesJS visual editor.
+     *
+     * HTMLPurifier is deliberately NOT used here: its HTML 4.01 doctype
+     * does not know modern layout elements/CSS (main, flex, grid, …), and
+     * each unsupported item raises an E_USER_WARNING that Laravel turns
+     * into a 500, besides silently stripping the layout. Visual editor
+     * output is admin-authored, so we instead neutralize the classic
+     * stored-XSS vectors:
+     *   - <script> blocks
+     *   - on* event-handler attributes
+     *   - javascript: and data:text/html URIs
+     */
+    protected function sanitizeBuilderHtml(?string $html): string
+    {
+        $html = (string) $html;
+
+        // Remove <script …> … </script> and <script …/>
+        $html = preg_replace('#<script\b[^>]*>.*?</script\s*>#is', '', $html);
+        $html = preg_replace('#<script\b[^>]*/?>#is', '', $html);
+
+        // Remove on*= event-handler attributes (onclick, onload, onerror, …)
+        // Negative lookbehind (?<![a-z0-9-]) ensures data-onfoo="bar" is not matched.
+        $html = preg_replace('/(?<![a-z0-9-])\bon[a-z]+\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $html);
+
+        // Remove javascript: / vbscript: / data:text/html URIs in href/src/action
+        $html = preg_replace_callback(
+            '/\b(href|src|action|formaction|poster|data)\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i',
+            function ($m) {
+                $url = trim($m[2], "\"'");
+                if (preg_match('/^\s*(javascript|vbscript)\s*:/i', $url)
+                    || preg_match('/^\s*data\s*:\s*text\/html/i', $url)) {
+                    return $m[1] . '=""';
+                }
+                return $m[0];
+            },
+            $html
+        );
+
+        return $html;
+    }
 
     /**
      * Available component types
@@ -202,20 +243,45 @@ class PageBuilderController extends Controller
             ]);
 
             // Sanitize HTML: strip <script>, on* attributes, javascript: URIs
-            $cleanHtml = isset($validated['gjs_html'])
-                ? Purifier::clean($validated['gjs_html'], 'page_builder')
-                : '';
+            $cleanHtml = $this->sanitizeBuilderHtml($validated['gjs_html'] ?? '');
 
             // Sanitize CSS: prevent </style> injection and javascript: in values
             $rawCss = $validated['gjs_css'] ?? '';
             $cleanCss = preg_replace('/<\/style\s*>/i', '', $rawCss);
             $cleanCss = preg_replace('/javascript\s*:/i', '', $cleanCss);
 
+            // gjs_components and gjs_styles are JSON strings (GrapesJS project data),
+            // not HTML — do not run the HTML sanitizer on them or it will corrupt
+            // JSON keys/values that contain substrings like "onChange" or "javascript:".
+            // Validate that they are either empty or parseable JSON objects/arrays.
+            $gjsComponents = $validated['gjs_components'] ?? '';
+            $gjsStyles     = $validated['gjs_styles'] ?? '';
+
+            if ($gjsComponents !== '') {
+                $decoded = json_decode($gjsComponents, true);
+                if (json_last_error() !== JSON_ERROR_NONE) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Data komponen tidak valid (bukan JSON): ' . json_last_error_msg(),
+                    ], 422);
+                }
+            }
+
+            if ($gjsStyles !== '') {
+                $decoded = json_decode($gjsStyles, true);
+                if (json_last_error() !== JSON_ERROR_NONE) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Data styles tidak valid (bukan JSON): ' . json_last_error_msg(),
+                    ], 422);
+                }
+            }
+
             $page->update([
                 'content'          => $cleanHtml,
                 'gjs_css'          => $cleanCss,
-                'gjs_components'   => $validated['gjs_components'] ?? '',
-                'gjs_styles'       => $validated['gjs_styles'] ?? '',
+                'gjs_components'   => $gjsComponents,
+                'gjs_styles'       => $gjsStyles,
                 'use_page_builder' => true, // Mark as GrapesJS page only when actually saved
             ]);
 
