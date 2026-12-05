@@ -1,7 +1,5 @@
 <?php
-
 namespace App\Jobs;
-
 use App\Models\NewsletterCampaign;
 use App\Models\NewsletterSubscriber;
 use Illuminate\Bus\Queueable;
@@ -9,22 +7,24 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
-
 class SendNewsletterToSubscriber implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
-
+    public int $tries = 3;
+    public int $backoff = 60;
     public function __construct(
         protected NewsletterSubscriber $subscriber,
         protected NewsletterCampaign $campaign,
         protected string $siteName,
     ) {}
-
     public function handle(): void
     {
-        $unsubUrl = url(route('newsletter.unsubscribe', $this->subscriber->confirmation_token, false));
-
+        // Permanent unsubscribe token (never rotated by confirmation)
+        $token = $this->subscriber->unsubscribe_token
+            ?: $this->subscriber->confirmation_token;
+        $unsubUrl = url(route('newsletter.unsubscribe', $token, false));
         Mail::send(
             'emails.newsletter-blast',
             [
@@ -42,5 +42,30 @@ class SendNewsletterToSubscriber implements ShouldQueue
                     );
             }
         );
+    }
+    /**
+     * The job failed after all retries. Mark the campaign as failed only
+     * when every job in its batch has failed (no delivery succeeded).
+     */
+    public function failed(\Throwable $e): void
+    {
+        Log::error('Newsletter delivery to subscriber failed permanently', [
+            'campaign_id'   => $this->campaign->id,
+            'subscriber_id' => $this->subscriber->id,
+            'error'         => $e->getMessage(),
+        ]);
+        $campaign = $this->campaign->fresh();
+        if (! $campaign || $campaign->status !== 'sending') {
+            return;
+        }
+        $allFailed = true;
+        if ($this->batchId) {
+            $batch = \Illuminate\Support\Facades\Bus::findBatch($this->batchId);
+            // Any successful delivery keeps the campaign out of "failed".
+            $allFailed = $batch && $batch->failedJobs() >= $batch->totalJobs;
+        }
+        if ($allFailed) {
+            $campaign->update(['status' => 'failed']);
+        }
     }
 }

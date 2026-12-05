@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
+use App\Mail\ConfirmSubscription;
 use App\Models\NewsletterSubscriber;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
@@ -47,10 +49,13 @@ class NewsletterController extends Controller
             'unsubscribed_at' => null, // re-activate on resubscribe
             'ip_address' => $request->ip(),
         ]);
+        if (empty($subscriber->unsubscribe_token)) {
+            $subscriber->unsubscribe_token = Str::random(64);
+        }
         $subscriber->save();
 
-        // In production, dispatch email job here. For now show inline confirmation link.
-        // Mail::to($subscriber->email)->queue(new ConfirmSubscription($subscriber));
+        // Double opt-in — queue the confirmation email
+        Mail::to($subscriber->email)->queue(new ConfirmSubscription($subscriber));
 
         return back()->with('newsletter_success', 'Cek email Anda untuk konfirmasi langganan!');
     }
@@ -77,7 +82,7 @@ class NewsletterController extends Controller
      */
     public function unsubscribe(string $token)
     {
-        $subscriber = NewsletterSubscriber::where('confirmation_token', $token)
+        $subscriber = NewsletterSubscriber::where('unsubscribe_token', $token)
             ->orWhere('email', request('email'))
             ->firstOrFail();
 

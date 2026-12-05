@@ -10,7 +10,9 @@ use App\Models\NewsletterSubscriber;
 use App\Models\Setting;
 use App\Services\MailConfigService;
 use App\Traits\RespondsWithError;
+use Illuminate\Bus\Batch;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Bus;
 
 class NewsletterCampaignController extends Controller
 {
@@ -66,38 +68,52 @@ class NewsletterCampaignController extends Controller
         if ($campaign->isSent()) {
             return $this->respondError('Kampanye ini sudah pernah dikirim.');
         }
-
         $subscribers = NewsletterSubscriber::active()->get();
-
         if ($subscribers->isEmpty()) {
             return $this->respondError('Tidak ada subscriber aktif untuk menerima newsletter.');
         }
-
         // Apply latest mail config
         app(MailConfigService::class)->apply();
-
+        // Mark sending while the batch is queued; final status/sent_count
+        // are set by the batch's then() callback after all jobs finish.
         $campaign->update([
             'status' => 'sending',
             'recipients_count' => $subscribers->count(),
+            'sent_count' => 0,
+            'sent_at' => null,
         ]);
-
         $siteName = Setting::get('site_name', 'general') ?? config('app.name');
-
-        foreach ($subscribers as $subscriber) {
-            SendNewsletterToSubscriber::dispatch($subscriber, $campaign, $siteName);
-        }
-
-        $campaign->update([
-            'status' => 'sent',
-            'sent_count' => $subscribers->count(),
-            'sent_at' => now(),
-        ]);
-
+        $campaignId = $campaign->id;
+        $total = $subscribers->count();
+        $jobs = $subscribers
+            ->map(fn ($subscriber) => new SendNewsletterToSubscriber($subscriber, $campaign, $siteName))
+            ->all();
+        Bus::batch($jobs)
+            ->name("newsletter-campaign-{$campaignId}")
+            ->allowFailure()
+            ->then(function (Batch $batch) use ($campaignId, $total) {
+                $campaign = NewsletterCampaign::find($campaignId);
+                if (! $campaign) {
+                    return;
+                }
+                $failed = $batch->failedJobs();
+                $campaign->update([
+                    'status' => $failed >= $total ? 'failed' : 'sent',
+                    'sent_count' => max(0, $total - $failed),
+                    'sent_at' => $failed >= $total ? null : now(),
+                ]);
+            })
+            ->catch(function (Batch $batch, \Throwable $e) use ($campaignId) {
+                \Illuminate\Support\Facades\Log::error('Newsletter campaign batch error', [
+                    'campaign_id' => $campaignId,
+                    'error' => $e->getMessage(),
+                ]);
+            })
+            ->dispatch();
         AuditLog::record('newsletter.sent', [
             'campaign_id' => $campaign->id,
             'dispatched' => $subscribers->count(),
         ]);
-
         return back()->with('success', "Newsletter sedang dikirim ke {$subscribers->count()} subscriber melalui queue.");
     }
 

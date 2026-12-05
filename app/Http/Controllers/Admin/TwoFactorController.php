@@ -162,9 +162,10 @@ class TwoFactorController extends Controller
             return back()->withErrors(['code' => 'Kode tidak valid. Cek aplikasi authenticator Anda.']);
         }
 
-        // Auth passed — actually log in the user
-        auth()->loginUsingId($userId);
-        session()->forget('2fa.user_id');
+        // Auth passed — actually log in the user (honour "Remember Me")
+        $remember = session('2fa.remember', false);
+        auth()->loginUsingId($userId, $remember);
+        session()->forget(['2fa.user_id', '2fa.remember']);
         $request->session()->regenerate();
 
         AuditLog::record('two_factor.verified', ['method' => $validRecovery ? 'recovery' : 'totp']);
