@@ -20,5 +20,10 @@
         "vite": "^8.0.16"
     },
     "name": "cms",
-    "description": "Frontend assets for the CMS."
+    "description": "Frontend assets for the CMS.",
+    "dependencies": {
+        "grapesjs": "^0.21.7",
+        "grapesjs-blocks-basic": "^1.0.2",
+        "grapesjs-preset-webpage": "^1.0.2"
+    }
 }

@@ -80,6 +80,8 @@ class SettingController extends Controller
 
         if ($group === 'homepage') {
             $validated = $this->handleHomepageFileUploads($request, $validated);
+            // Checkbox: simpan '0' jika tidak dicentang
+            $validated['show_brand_marquee'] = $request->has('show_brand_marquee') ? '1' : '0';
         }
 
         // Save each setting
@@ -203,6 +205,7 @@ class SettingController extends Controller
                 'cta_description' => ['nullable', 'max:500'],
                 'cta_button_text' => ['nullable', 'max:50'],
                 'cta_button_url' => ['nullable', 'max:255'],
+                'show_brand_marquee' => ['nullable', 'in:0,1'],
             ],
             'social' => [
                 'facebook_url' => ['nullable', 'url', 'max:255'],

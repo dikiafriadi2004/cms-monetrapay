@@ -122,6 +122,7 @@ class SettingsSeeder extends Seeder
             ['group' => 'homepage', 'key' => 'cta_description',    'value' => 'Bergabung sekarang dan nikmati keuntungan menjadi mitra kami. Deposit mulai dari Rp 10.000, margin kompetitif, dan dukungan 24/7.'],
             ['group' => 'homepage', 'key' => 'cta_button_text',    'value' => 'Daftar Jadi Agen'],
             ['group' => 'homepage', 'key' => 'cta_button_url',     'value' => '/kontak'],
+            ['group' => 'homepage', 'key' => 'show_brand_marquee', 'value' => '1'],
         ];
 
         foreach ($settings as $s) {

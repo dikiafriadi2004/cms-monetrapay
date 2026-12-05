@@ -268,5 +268,23 @@
                 </div>
             </div>
         </div>
+    </div>    {{-- ═══ BRAND MARQUEE TOGGLE ═══ --}}
+    <div class="border border-slate-200 rounded-xl overflow-hidden">
+        <div class="px-5 py-3 bg-gradient-to-r from-slate-50 to-white border-b border-slate-100 flex items-center gap-2">
+            <div class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center">
+                <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+            </div>
+            <div>
+                <h3 class="text-sm font-bold text-slate-800">Section Logo Brand Partner</h3>
+                <p class="text-[11px] text-slate-500">Kontrol tampilan marquee logo brand di beranda</p>
+            </div>
+        </div>
+        <div class="p-5">
+            <div class="flex items-center gap-3">
+                <input type="checkbox" name="show_brand_marquee" id="show_brand_marquee" value="1" {{($settings['show_brand_marquee'] ?? '1') === '1' ? 'checked' : ''}}>
+                <label for="show_brand_marquee" class="text-sm font-medium text-slate-700">Tampilkan section logo brand partner di beranda</label>
+            </div>
+        </div>
     </div>
+
 </div>
