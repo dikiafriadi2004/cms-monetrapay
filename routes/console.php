@@ -17,6 +17,6 @@ Schedule::command('ads:deactivate-expired')->daily();
 Schedule::command('trash:cleanup')->daily();
 Schedule::command('cache:warm')->hourly();
 Schedule::command('queue:prune-batches --hours=48')->daily();
-Schedule::command('queue:flush')->daily(); // clear failed jobs >1 day old (optional)
+Schedule::command('queue:prune-failed --hours=168')->daily(); // keep failed jobs 1 week for investigation
 Schedule::command('blogs:publish-scheduled')->everyMinute();
 Schedule::command('sitemap:generate')->daily();

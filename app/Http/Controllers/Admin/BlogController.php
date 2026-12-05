@@ -322,7 +322,11 @@ class BlogController extends Controller
         switch ($action) {
             case 'publish':
                 $count = Blog::whereIn('id', $ids)->whereNull('deleted_at')
-                    ->update(['status' => 'published', 'published_at' => now()]);
+                    ->update([
+                        'status' => 'published',
+                        'published_at' => now(),
+                        'scheduled_at' => null, // prevent auto re-publish after drafting
+                    ]);
                 $msg = "{$count} artikel berhasil dipublikasi.";
                 break;
             case 'draft':
@@ -368,6 +372,11 @@ class BlogController extends Controller
             'content' => ['nullable', 'string'],
             'excerpt' => ['nullable', 'string', 'max:500'],
         ]);
+
+        // Sanitize HTML the same way as store()/update() (XSS via autosave)
+        if (! empty($validated['content'])) {
+            $validated['content'] = Purifier::clean($validated['content'], 'blog');
+        }
 
         $blog->update(array_filter($validated, fn ($v) => $v !== null));
 

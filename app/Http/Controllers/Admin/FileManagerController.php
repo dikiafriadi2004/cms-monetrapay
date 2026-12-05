@@ -581,10 +581,15 @@ class FileManagerController extends Controller
             ]);
         }
 
-        // Check in page content
-        $pages = Page::where('content', 'like', '%'.$filename.'%')
-            ->orWhere('content', 'like', '%'.$fileUrl.'%')
-            ->get(['id', 'title']);
+        // Check in page content (including GrapesJS builder columns)
+        $pages = Page::where(function ($query) use ($filename, $fileUrl) {
+            $query->where('content', 'like', '%'.$filename.'%')
+                ->orWhere('content', 'like', '%'.$fileUrl.'%')
+                ->orWhere('gjs_components', 'like', '%'.$filename.'%')
+                ->orWhere('gjs_components', 'like', '%'.$fileUrl.'%')
+                ->orWhere('gjs_styles', 'like', '%'.$filename.'%')
+                ->orWhere('gjs_styles', 'like', '%'.$fileUrl.'%');
+        })->get(['id', 'title']);
 
         foreach ($pages as $page) {
             $usages->push([

@@ -522,4 +522,4 @@ Route::get('/download', [PageFrontController::class, 'show'])->defaults('slug', 
 | Static Page Route (catch-all, must be LAST)
 |--------------------------------------------------------------------------
 */
-Route::get('/{slug}', [PageFrontController::class, 'show'])->name('page.show')->where('slug', '(?!admin|login|logout|register|search|sitemap|robots|feed|rss|newsletter)[a-z0-9][a-z0-9\-]*');
+Route::get('/{slug}', [PageFrontController::class, 'show'])->name('page.show')->where('slug', '(?!admin|login|logout|register|search|sitemap|robots|feed|rss|newsletter)[a-z0-9][a-z0-9\/\-]*');

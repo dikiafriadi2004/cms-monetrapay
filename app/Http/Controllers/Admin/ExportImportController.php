@@ -25,7 +25,7 @@ class ExportImportController extends Controller
      */
     public function index(): View
     {
-        $this->authorize('setting.edit');
+        abort_unless(auth()->user()->hasPermissionTo('setting.edit'), 403);
 
         $stats = [
             'blogs' => Blog::count(),
@@ -54,7 +54,7 @@ class ExportImportController extends Controller
      */
     public function exportBlogs(): JsonResponse|RedirectResponse
     {
-        $this->authorize('setting.edit');
+        abort_unless(auth()->user()->hasPermissionTo('setting.edit'), 403);
 
         try {
             $blogs = Blog::with(['author:id,name,email', 'categories:id,name,slug'])
@@ -93,7 +93,7 @@ class ExportImportController extends Controller
      */
     public function exportPages(): JsonResponse|RedirectResponse
     {
-        $this->authorize('setting.edit');
+        abort_unless(auth()->user()->hasPermissionTo('setting.edit'), 403);
 
         try {
             $pages = Page::with(['author:id,name,email'])
@@ -130,7 +130,7 @@ class ExportImportController extends Controller
      */
     public function importBlogs(Request $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('setting.edit');
+        abort_unless(auth()->user()->hasPermissionTo('setting.edit'), 403);
 
         $request->validate([
             'file' => 'required|file|mimes:json|max:10240',
@@ -221,7 +221,7 @@ class ExportImportController extends Controller
      */
     public function importPages(Request $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('setting.edit');
+        abort_unless(auth()->user()->hasPermissionTo('setting.edit'), 403);
 
         $request->validate([
             'file' => 'required|file|mimes:json|max:10240',
@@ -304,7 +304,7 @@ class ExportImportController extends Controller
      */
     public function download(Request $request): \Symfony\Component\HttpFoundation\StreamedResponse|RedirectResponse
     {
-        $this->authorize('setting.edit');
+        abort_unless(auth()->user()->hasPermissionTo('setting.edit'), 403);
 
         try {
             $filename = $request->input('file');
@@ -325,7 +325,7 @@ class ExportImportController extends Controller
      */
     public function deleteExport(Request $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('setting.edit');
+        abort_unless(auth()->user()->hasPermissionTo('setting.edit'), 403);
 
         try {
             $filename = $request->input('file') ?? $request->query('file');
