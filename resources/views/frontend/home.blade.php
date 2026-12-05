@@ -267,6 +267,7 @@
 </section>
 @endif
 
+@if(!empty($homepage['show_brand_marquee']) && $homepage['show_brand_marquee'] === '1')
 {{-- ═══════════════ MARQUEE PRODUK ═══════════════ --}}
 <section class="py-16 bg-white border-y border-slate-100">
     <div class="max-w-3xl mx-auto px-4 text-center mb-12">
@@ -331,6 +332,7 @@
     100% { transform: translateX(-33.333%); }
 }
 </style>
+@endif
 
 {{-- Services Section --}}
 <section id="layanan" class="py-20 md:py-28 bg-white">

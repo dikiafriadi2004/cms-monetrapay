@@ -165,4 +165,28 @@
         });
     }
     </script>
+
+    {{-- Email Template Preview Links --}}
+    @if(app()->environment('local', 'staging', 'development'))
+    <div class="pt-5 border-t border-slate-100">
+        <h3 class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-3">Preview Template Email</h3>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            @foreach([
+                ['name' => 'Konfirmasi Kontak', 'route' => 'admin.email-preview.contact-confirmation'],
+                ['name' => 'Notifikasi Admin', 'route' => 'admin.email-preview.contact-notification'],
+                ['name' => 'Balasan Kontak', 'route' => 'admin.email-preview.contact-reply'],
+                ['name' => 'Newsletter Blast', 'route' => 'admin.email-preview.newsletter-blast'],
+                ['name' => 'Reset Password', 'route' => 'admin.email-preview.reset-password'],
+                ['name' => 'Konfirmasi Subscribe', 'route' => 'admin.email-preview.newsletter-confirm'],
+            ] as $preview)
+            <a href="{{route($preview['route'])}}" target="_blank"
+               class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-600 bg-slate-50 border border-slate-200 rounded-lg hover:bg-primary hover:text-white hover:border-primary transition-all">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                {{$preview['name']}}
+            </a>
+            @endforeach
+        </div>
+        <p class="text-xs text-slate-400 mt-2">Preview hanya tersedia di environment local/staging.</p>
+    </div>
+    @endif
 </div>
