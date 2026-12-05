@@ -16,7 +16,7 @@
     <link href="https://unpkg.com/grapesjs@0.21.7/dist/css/grapes.min.css" rel="stylesheet">
     <script src="https://unpkg.com/grapesjs@0.21.7/dist/grapes.min.js"></script>
     <script src="https://unpkg.com/grapesjs-preset-webpage@1.0.2/dist/index.js"></script>
-    <script src="https://unpkg.com/grapesjs-blocks-basic@0.9.4/dist/index.js"></script>
+    <script src="https://unpkg.com/grapesjs-blocks-basic@1.0.2/dist/index.js"></script>
 
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -323,6 +323,9 @@ var editor = grapesjs.init({
     undoManager: { trackChanges: true },
     plugins: editorPlugins,
     pluginsOpts: editorPluginsOpts,
+    richTextEditor: {
+        actions: ['bold', 'italic', 'underline', 'strikethrough', 'link', 'wrap'],
+    },
     assetManager: {
         upload: '{{route("admin.files.upload")}}',
         uploadName: 'file',
