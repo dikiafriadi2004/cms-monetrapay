@@ -11,11 +11,51 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
-use Mews\Purifier\Facades\Purifier;
 
 class PageBuilderController extends Controller
 {
     use RespondsWithError, AuthorizesRequests;
+
+    /**
+     * Sanitize HTML saved from the GrapesJS visual editor.
+     *
+     * HTMLPurifier is deliberately NOT used here: its HTML 4.01 doctype
+     * does not know modern layout elements/CSS (main, flex, grid, …), and
+     * each unsupported item raises an E_USER_WARNING that Laravel turns
+     * into a 500, besides silently stripping the layout. Visual editor
+     * output is admin-authored, so we instead neutralize the classic
+     * stored-XSS vectors:
+     *   - <script> blocks
+     *   - on* event-handler attributes
+     *   - javascript: and data:text/html URIs
+     */
+    protected function sanitizeBuilderHtml(?string $html): string
+    {
+        $html = (string) $html;
+
+        // Remove <script …> … </script> and <script …/>
+        $html = preg_replace('#<script\b[^>]*>.*?</script\s*>#is', '', $html);
+        $html = preg_replace('#<script\b[^>]*/?>#is', '', $html);
+
+        // Remove on*= event-handler attributes (onclick, onload, onerror, …)
+        $html = preg_replace('/\bon[a-z]+\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $html);
+
+        // Remove javascript: / vbscript: / data:text/html URIs in href/src/action
+        $html = preg_replace_callback(
+            '/\b(href|src|action|formaction|poster|data)\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i',
+            function ($m) {
+                $url = trim($m[2], "\"'");
+                if (preg_match('/^\s*(javascript|vbscript)\s*:/i', $url)
+                    || preg_match('/^\s*data\s*:\s*text\/html/i', $url)) {
+                    return $m[1] . '=""';
+                }
+                return $m[0];
+            },
+            $html
+        );
+
+        return $html;
+    }
 
     /**
      * Available component types
@@ -202,9 +242,7 @@ class PageBuilderController extends Controller
             ]);
 
             // Sanitize HTML: strip <script>, on* attributes, javascript: URIs
-            $cleanHtml = isset($validated['gjs_html'])
-                ? Purifier::clean($validated['gjs_html'], 'page_builder')
-                : '';
+            $cleanHtml = $this->sanitizeBuilderHtml($validated['gjs_html'] ?? '');
 
             // Sanitize CSS: prevent </style> injection and javascript: in values
             $rawCss = $validated['gjs_css'] ?? '';
@@ -214,8 +252,8 @@ class PageBuilderController extends Controller
             $page->update([
                 'content'          => $cleanHtml,
                 'gjs_css'          => $cleanCss,
-                'gjs_components'   => $validated['gjs_components'] ?? '',
-                'gjs_styles'       => $validated['gjs_styles'] ?? '',
+                'gjs_components'   => $this->sanitizeBuilderHtml($validated['gjs_components'] ?? ''),
+                'gjs_styles'       => $this->sanitizeBuilderHtml($validated['gjs_styles'] ?? ''),
                 'use_page_builder' => true, // Mark as GrapesJS page only when actually saved
             ]);
 

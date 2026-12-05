@@ -76,11 +76,16 @@ return [
                 .'table[id|class|style],thead,tbody,tfoot,'
                 .'tr[id|class|style],th[colspan|rowspan|scope|id|class|style],'
                 .'td[colspan|rowspan|id|class|style],caption,'
-                // Forms (read-only display; submit actions stripped)
-                .'form[id|class|style],input[type|name|placeholder|id|class|style],'
-                .'button[type|id|class|style],label[for|id|class|style],'
-                .'select[name|id|class|style],option[value],'
-                .'textarea[name|placeholder|id|class|style],'
+                // Forms (display-only form markup; submit actions stripped by purifier)
+                .'form[action|method|id|class|style],'
+                .'input[type|name|value|placeholder|maxlength|required|id|class|style],'
+                .'button[type|name|value|id|class|style],'
+                .'label[for|id|class|style],'
+                .'select[name|multiple|size|required|id|class|style],'
+                .'option[value|selected|disabled],'
+                .'optgroup[label|disabled],'
+                .'fieldset[id|class|style],legend[id|class|style],'
+                .'textarea[name|placeholder|rows|cols|maxlength|required|id|class|style],'
                 // Misc
                 .'blockquote[cite|id|class|style],cite,q',
             'HTML.SafeIframe' => true,
@@ -112,7 +117,7 @@ return [
         ],
         'custom_definition' => [
             'id' => 'html5-definitions',
-            'rev' => 1,
+            'rev' => 2,
             'debug' => false,
             'elements' => [
                 // http://developers.whatwg.org/sections.html
@@ -122,6 +127,60 @@ return [
                 ['aside',   'Block', 'Flow', 'Common'],
                 ['header',  'Block', 'Flow', 'Common'],
                 ['footer',  'Block', 'Flow', 'Common'],
+                ['main',    'Block', 'Flow', 'Common'],
+                // Form elements: HTMLPurifier ships these in its (unsafe)
+                // Forms module, which is only loaded in trusted mode. We
+                // re-register them here so the page_builder profile can
+                // keep contact/lead forms designed in the visual editor.
+                // Scripts, on* handlers and javascript: URIs stay blocked.
+                ['form',     'Block', 'Flow', 'Common', [
+                    'action'  => 'URI',
+                    'method'  => 'Enum#get,post',
+                    'enctype' => 'Enum#application/x-www-form-urlencoded,multipart/form-data,text/plain',
+                ]],
+                ['input',    'Inline', 'Empty', 'Common', [
+                    'type'        => 'Text',
+                    'name'        => 'Text',
+                    'value'       => 'Text',
+                    'placeholder' => 'Text',
+                    'maxlength'   => 'Text',
+                    'required'    => 'Bool',
+                    'disabled'    => 'Bool',
+                    'checked'     => 'Bool',
+                ]],
+                ['textarea', 'Inline', 'Optional: #PCDATA', 'Common', [
+                    'name'        => 'Text',
+                    'placeholder' => 'Text',
+                    'rows'        => 'Text',
+                    'cols'        => 'Text',
+                    'maxlength'   => 'Text',
+                    'required'    => 'Bool',
+                ]],
+                ['button',   'Inline', 'Flow', 'Common', [
+                    'type'  => 'Text',
+                    'name'  => 'Text',
+                    'value' => 'Text',
+                ]],
+                ['label',    'Inline', 'Flow', 'Common', [
+                    'for' => 'ID',
+                ]],
+                ['select',   'Inline', 'Flow', 'Common', [
+                    'name'     => 'Text',
+                    'multiple' => 'Bool',
+                    'size'     => 'Text',
+                    'required' => 'Bool',
+                ]],
+                ['option',   'Inline', 'Optional: #PCDATA', 'Common', [
+                    'value'    => 'Text',
+                    'selected' => 'Bool',
+                    'disabled' => 'Bool',
+                ]],
+                ['optgroup', 'Inline', 'Optional: #PCDATA | option', 'Common', [
+                    'label'    => 'Text',
+                    'disabled' => 'Bool',
+                ]],
+                ['fieldset', 'Block', 'Optional: legend | Flow', 'Common'],
+                ['legend',   'Inline', 'Flow', 'Common'],
 
                 // Content model actually excludes several tags, not modelled here
                 ['address', 'Block', 'Flow', 'Common'],

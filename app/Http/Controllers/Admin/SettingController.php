@@ -156,6 +156,32 @@ class SettingController extends Controller
     }
 
     /**
+     * Rules for the numbered homepage fields (hero stats, stats bar,
+     * testimonials). These fields exist in the form and are read by the
+     * frontend, but were missing from validation so they were silently
+     * discarded on save.
+     */
+    protected static function homepageDynamicFieldRules(): array
+    {
+        $rules = [];
+
+        for ($i = 1; $i <= 4; $i++) {
+            $rules["stat_{$i}_value"] = ['nullable', 'max:50'];
+            $rules["stat_{$i}_label"] = ['nullable', 'max:100'];
+            $rules["statsbar_{$i}_value"] = ['nullable', 'max:50'];
+            $rules["statsbar_{$i}_label"] = ['nullable', 'max:100'];
+        }
+
+        for ($i = 1; $i <= 3; $i++) {
+            $rules["testimonial_{$i}_name"] = ['nullable', 'max:100'];
+            $rules["testimonial_{$i}_role"] = ['nullable', 'max:100'];
+            $rules["testimonial_{$i}_text"] = ['nullable', 'max:300'];
+        }
+
+        return $rules;
+    }
+
+    /**
      * Validate request data based on the group.
      */
     protected function validateGroup(Request $request, string $group): array
@@ -180,7 +206,7 @@ class SettingController extends Controller
                 'primary_color'          => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
                 'secondary_color'        => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             ],
-            'homepage' => [
+            'homepage' => array_merge([
                 'hero_title' => ['nullable', 'max:255'],
                 'hero_subtitle' => ['nullable', 'max:500'],
                 'hero_cta_text' => ['nullable', 'max:50'],
@@ -203,7 +229,7 @@ class SettingController extends Controller
                 'cta_description' => ['nullable', 'max:500'],
                 'cta_button_text' => ['nullable', 'max:50'],
                 'cta_button_url' => ['nullable', 'max:255'],
-            ],
+            ], self::homepageDynamicFieldRules()),
             'social' => [
                 'facebook_url' => ['nullable', 'url', 'max:255'],
                 'instagram_url' => ['nullable', 'url', 'max:255'],

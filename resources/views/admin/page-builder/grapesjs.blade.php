@@ -482,21 +482,30 @@ function loadContent() {
     .then(function(res) { return res.json(); })
     .then(function(data) {
         if (data.success) {
+            var loadedFromProject = false;
             if (data.gjs_components && data.gjs_components.length > 2) {
                 try {
                     var projectData = JSON.parse(data.gjs_components);
-                    editor.loadProjectData(projectData);
-                } catch (e) {
-                    if (data.gjs_html) {
-                        editor.setComponents(data.gjs_html);
+                    // Real GrapesJS project data (pages/styles); legacy content
+                    // was stored as plain HTML, which never parses to an object
+                    if (projectData && typeof projectData === 'object' && (projectData.pages || projectData.styles)) {
+                        editor.loadProjectData(projectData);
+                        loadedFromProject = true;
                     }
+                } catch (e) {
+                    // Legacy: gjs_components stored as plain HTML — fall through
                 }
-            } else if (data.gjs_html) {
-                // Load HTML directly — GrapesJS will parse it into components
-                editor.setComponents(data.gjs_html);
             }
-            // Don't set gjs_css as editor style — it's just the @import font,
-            // which is already handled by protectedCss + canvas.styles
+            if (!loadedFromProject) {
+                if (data.gjs_html) {
+                    editor.setComponents(data.gjs_html);
+                }
+                // Re-attach stored CSS as editor styles so a re-save keeps
+                // the page's class-based styling instead of wiping it
+                if (data.gjs_css) {
+                    editor.setStyle(data.gjs_css);
+                }
+            }
         }
     })
     .catch(function(e) {
