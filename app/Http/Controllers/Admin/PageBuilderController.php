@@ -38,7 +38,8 @@ class PageBuilderController extends Controller
         $html = preg_replace('#<script\b[^>]*/?>#is', '', $html);
 
         // Remove on*= event-handler attributes (onclick, onload, onerror, …)
-        $html = preg_replace('/\bon[a-z]+\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $html);
+        // Negative lookbehind (?<![a-z0-9-]) ensures data-onfoo="bar" is not matched.
+        $html = preg_replace('/(?<![a-z0-9-])\bon[a-z]+\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $html);
 
         // Remove javascript: / vbscript: / data:text/html URIs in href/src/action
         $html = preg_replace_callback(
