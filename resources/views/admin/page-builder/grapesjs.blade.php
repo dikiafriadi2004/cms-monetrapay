@@ -357,7 +357,8 @@ var editor = grapesjs.init({
             background: #fff;
         }
         img { max-width: 100%; height: auto; display: block; }
-        a { color: inherit; }
+        a { color: #3D9E7A; text-decoration: underline; cursor: pointer; }
+        a:hover { opacity: 0.8; }
         section, div { box-sizing: border-box; }
         [data-gjs-type="wrapper"] { min-height: 100vh; }
     `,
@@ -509,6 +510,23 @@ editor.RichTextEditor.add('link', {
         }
 
         rte.exec('createLink', url);
+
+        // Force GrapesJS to sync the model after execCommand
+        // execCommand modifies DOM directly but GrapesJS needs to know
+        setTimeout(function() {
+            try {
+                editor.trigger('change:changesCount');
+                var selected = editor.getSelected();
+                if (selected) {
+                    // Force component to re-read its HTML from DOM
+                    var el = selected.getEl();
+                    if (el) {
+                        selected.set('content', el.innerHTML);
+                        editor.trigger('component:update', selected);
+                    }
+                }
+            } catch(e) {}
+        }, 50);
 
         // Make link open in new tab if external
         try {
