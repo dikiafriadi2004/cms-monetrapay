@@ -577,7 +577,8 @@ function loadRecentAssetsFromFileManager() {
             e.preventDefault();
             e.stopPropagation();
 
-            var comp = editor.getSelected();
+            // Use selected component, fallback to wrapper to avoid null
+            var comp = editor.getSelected() || editor.getWrapper();
             openModal(anchor, comp);
         }, true);
 
@@ -588,11 +589,61 @@ function loadRecentAssetsFromFileManager() {
                 e.stopPropagation();
             }
         }, true);
-    });
 
-    editor.on('load', function() {
+        // RTE link button (merged into same load handler)
         try { editor.RichTextEditor.remove('link'); } catch(e) {}
         try { editor.RichTextEditor.remove('unlink'); } catch(e) {}
+
+        editor.RichTextEditor.add('link', {
+            icon: '<span title="Edit/Tambah Link" style="font-style:normal;font-size:14px;">🔗</span>',
+            attributes: { title: 'Edit/Tambah Link' },
+            result: function(rte, action) {
+                var iframe2 = editor.Canvas.getFrameEl ? editor.Canvas.getFrameEl() : null;
+                var frameWin = iframe2 ? iframe2.contentWindow : window;
+                var sel = frameWin.getSelection();
+                var comp = editor.getSelected() || editor.getWrapper();
+
+                var anchor = null;
+                if (sel && sel.anchorNode) {
+                    var node = sel.anchorNode;
+                    var el = node.nodeType === 1 ? node : node.parentElement;
+                    anchor = el ? el.closest('a') : null;
+                }
+                if (anchor) {
+                    openModal(anchor, comp);
+                    return;
+                }
+
+                // Plain text — inject placeholder link then open modal
+                rte.exec('createLink', '#placeholder-new-link');
+                var resolved = false;
+                function resolveAnchor() {
+                    if (resolved) return;
+                    if (sel && sel.anchorNode) {
+                        var n = sel.anchorNode;
+                        var el2 = n.nodeType === 1 ? n : n.parentElement;
+                        var newAnchor = el2 ? el2.closest('a[href="#placeholder-new-link"]') : null;
+                        if (newAnchor) {
+                            resolved = true;
+                            openModal(newAnchor, comp);
+                            return;
+                        }
+                    }
+                    // cleanup if not found
+                    if (!resolved) {
+                        resolved = true;
+                        try { rte.exec('unlink'); } catch(e2) {}
+                    }
+                }
+                var iframeBody = iframe2 ? (iframe2.contentDocument || iframe2.contentWindow.document).body : null;
+                if (iframeBody) {
+                    var obs = new MutationObserver(function() { obs.disconnect(); resolveAnchor(); });
+                    obs.observe(iframeBody, { childList: true, subtree: true });
+                }
+                setTimeout(resolveAnchor, 0);
+            }
+        });
+    });
 
         editor.RichTextEditor.add('link', {
             icon: '<span title="Edit/Tambah Link" style="font-style:normal;font-size:14px;">🔗</span>',
