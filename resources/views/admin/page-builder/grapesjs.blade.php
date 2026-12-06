@@ -137,6 +137,26 @@
 {{-- Toast notification --}}
 <div id="toast"></div>
 
+{{-- Custom Link Modal --}}
+<div id="gjs-link-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:99999;align-items:center;justify-content:center;">
+    <div style="background:#fff;border-radius:12px;padding:24px;width:400px;max-width:90vw;box-shadow:0 20px 60px rgba(0,0,0,0.3);">
+        <h3 style="margin:0 0 16px;font-size:15px;font-weight:700;color:#1e293b;">🔗 Edit Link</h3>
+        <label style="display:block;font-size:12px;font-weight:600;color:#64748b;margin-bottom:6px;">URL</label>
+        <input id="gjs-link-url" type="text" placeholder="https://example.com atau mailto: atau tel:"
+               style="width:100%;padding:10px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:14px;outline:none;margin-bottom:4px;box-sizing:border-box;">
+        <p style="font-size:11px;color:#94a3b8;margin:0 0 16px;">Contoh: https://domain.com, mailto:email@example.com, tel:+6281234</p>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#374151;margin-bottom:16px;cursor:pointer;">
+            <input id="gjs-link-newtab" type="checkbox" style="width:16px;height:16px;accent-color:#3D9E7A;">
+            Buka di tab baru
+        </label>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+            <button id="gjs-link-remove" style="padding:8px 16px;background:#fef2f2;color:#dc2626;border:1px solid #fecaca;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Hapus Link</button>
+            <button id="gjs-link-cancel" style="padding:8px 16px;background:#f1f5f9;color:#374151;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Batal</button>
+            <button id="gjs-link-ok" style="padding:8px 16px;background:#3D9E7A;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Simpan Link</button>
+        </div>
+    </div>
+</div>
+
 <script>
 const PAGE_ID = {{ $page->id }};
 const SAVE_URL = '{{ route('admin.pages.grapesjs.save', $page) }}';
@@ -455,150 +475,248 @@ function loadRecentAssetsFromFileManager() {
     });
 }
 
-// -----------------------------------------------
-// Custom RTE buttons: link & unlink
-// -----------------------------------------------
-// Root cause: GrapesJS preset-webpage includes a default "link" RTE button
-// that calls execCommand('createLink') without first saving the selection.
-// When the toolbar button is clicked the selection collapses, so the command
-// does nothing. The fix stores the selection range before the button is
-// focused, then restores it before applying the link URL.
-// -----------------------------------------------
+// ── LINK EDITOR via Component Toolbar ─────────────────────────
+(function() {
+    var modal = document.getElementById('gjs-link-modal');
+    var urlInput = document.getElementById('gjs-link-url');
+    var newtabCheck = document.getElementById('gjs-link-newtab');
+    var btnOk = document.getElementById('gjs-link-ok');
+    var btnCancel = document.getElementById('gjs-link-cancel');
+    var btnRemove = document.getElementById('gjs-link-remove');
+    var currentLinkEl = null;
+    var currentComponent = null;
 
-// Remove the default link button added by any preset so our custom one takes its place
-try { editor.RichTextEditor.remove('link'); } catch(e) {}
+    function openModal(linkEl, component) {
+        currentLinkEl = linkEl;
+        currentComponent = component;
+        urlInput.value = linkEl ? (linkEl.getAttribute('href') || '') : '';
+        newtabCheck.checked = linkEl ? linkEl.getAttribute('target') === '_blank' : false;
+        modal.style.display = 'flex';
+        setTimeout(function() { urlInput.focus(); urlInput.select(); }, 50);
+    }
 
-editor.RichTextEditor.add('link', {
-    icon: '<span style="transform:scale(.85);display:inline-block;font-style:normal;" title="Tambah Link">🔗</span>',
-    attributes: { title: 'Tambah Link' },
-    result: function(rte, action) {
-        // Restore any saved selection (the button click can steal focus)
-        var sel = window.getSelection();
-        if (rte._savedRange && sel) {
-            try {
-                sel.removeAllRanges();
-                sel.addRange(rte._savedRange);
-            } catch(e) {}
+    function closeModal() {
+        modal.style.display = 'none';
+        currentLinkEl = null;
+        currentComponent = null;
+    }
+
+    function saveLink() {
+        var url = urlInput.value.trim();
+        if (!url) { closeModal(); return; }
+        if (!/^(https?:|mailto:|tel:|wa\.me|\/|#)/.test(url)) url = 'https://' + url;
+
+        if (currentLinkEl) {
+            currentLinkEl.setAttribute('href', url);
+            if (newtabCheck.checked) {
+                currentLinkEl.setAttribute('target', '_blank');
+                currentLinkEl.setAttribute('rel', 'noopener noreferrer');
+            } else {
+                currentLinkEl.removeAttribute('target');
+                currentLinkEl.removeAttribute('rel');
+            }
         }
 
-        // Check if cursor is already inside a link
-        var existingUrl = '';
+        syncToModel();
+        closeModal();
+    }
+
+    function removeLink() {
+        if (currentLinkEl && currentLinkEl.parentNode) {
+            var text = document.createTextNode(currentLinkEl.textContent);
+            currentLinkEl.parentNode.replaceChild(text, currentLinkEl);
+        }
+        syncToModel();
+        closeModal();
+    }
+
+    function syncToModel() {
+        var selected = currentComponent || editor.getSelected();
+        if (!selected) return;
+
+        var comp = selected;
+        var el = null;
+        while (comp) {
+            el = comp.getEl ? comp.getEl() : null;
+            if (el) break;
+            comp = comp.parent ? comp.parent() : null;
+        }
+        if (!el || !comp) return;
+
         try {
-            var node = sel && sel.anchorNode;
-            var el = node ? (node.nodeType === 1 ? node : node.parentElement) : null;
-            var anchor = el ? el.closest('a') : null;
-            if (anchor) existingUrl = anchor.getAttribute('href') || '';
-        } catch(e) {}
-
-        var url = window.prompt('Masukkan URL link:\n(Contoh: https://example.com, mailto:email@example.com, tel:+6281234567890)', existingUrl || 'https://');
-        if (url === null) return; // user cancelled
-        url = url.trim();
-        if (url === '' || url === 'https://') return;
-
-        // Validate / normalise: allow https://, http://, mailto:, tel:, wa.me, /relative
-        var isValid = /^(https?:\/\/|mailto:|tel:|wa\.me\/|\/)/.test(url);
-        if (!isValid) {
-            url = 'https://' + url;
+            var newHtml = el.innerHTML;
+            comp.set('content', newHtml);
+            editor.trigger('change:changesCount');
+            document.getElementById('save-status').textContent = 'Ada perubahan yang belum disimpan';
+        } catch(e) {
+            console.error('syncToModel error:', e);
         }
+    }
 
-        // Re-restore selection before execCommand (prompt steals focus)
-        if (rte._savedRange && sel) {
-            try {
-                sel.removeAllRanges();
-                sel.addRange(rte._savedRange);
-            } catch(e) {}
-        }
+    btnOk.addEventListener('click', saveLink);
+    btnRemove.addEventListener('click', removeLink);
+    btnCancel.addEventListener('click', closeModal);
+    urlInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') saveLink();
+        if (e.key === 'Escape') closeModal();
+    });
+    modal.addEventListener('click', function(e) {
+        if (e.target === modal) closeModal();
+    });
 
-        rte.exec('createLink', url);
+    editor.on('load', function() {
+        var iframe = editor.Canvas.getFrameEl ? editor.Canvas.getFrameEl() : null;
+        if (!iframe) return;
+        var iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
 
-        // Force GrapesJS to sync the model after execCommand
-        // execCommand modifies DOM directly but GrapesJS needs to know
-        setTimeout(function() {
-            try {
-                editor.trigger('change:changesCount');
-                var selected = editor.getSelected();
-                if (selected) {
-                    // Force component to re-read its HTML from DOM
-                    var el = selected.getEl();
-                    if (el) {
-                        selected.set('content', el.innerHTML);
-                        editor.trigger('component:update', selected);
+        iframeDoc.addEventListener('dblclick', function(e) {
+            var target = e.target;
+            var anchor = target.tagName === 'A' ? target : target.closest('a');
+            if (!anchor) return;
+
+            e.preventDefault();
+            e.stopPropagation();
+
+            // Use selected component, fallback to wrapper to avoid null
+            var comp = editor.getSelected() || editor.getWrapper();
+            openModal(anchor, comp);
+        }, true);
+
+        iframeDoc.addEventListener('click', function(e) {
+            var anchor = e.target.tagName === 'A' ? e.target : e.target.closest('a');
+            if (anchor) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+        }, true);
+
+        // RTE link button (merged into same load handler)
+        try { editor.RichTextEditor.remove('link'); } catch(e) {}
+        try { editor.RichTextEditor.remove('unlink'); } catch(e) {}
+
+        editor.RichTextEditor.add('link', {
+            icon: '<span title="Edit/Tambah Link" style="font-style:normal;font-size:14px;">🔗</span>',
+            attributes: { title: 'Edit/Tambah Link' },
+            result: function(rte, action) {
+                var iframe2 = editor.Canvas.getFrameEl ? editor.Canvas.getFrameEl() : null;
+                var frameWin = iframe2 ? iframe2.contentWindow : window;
+                var sel = frameWin.getSelection();
+                var comp = editor.getSelected() || editor.getWrapper();
+
+                var anchor = null;
+                if (sel && sel.anchorNode) {
+                    var node = sel.anchorNode;
+                    var el = node.nodeType === 1 ? node : node.parentElement;
+                    anchor = el ? el.closest('a') : null;
+                }
+                if (anchor) {
+                    openModal(anchor, comp);
+                    return;
+                }
+
+                // Plain text — inject placeholder link then open modal
+                rte.exec('createLink', '#placeholder-new-link');
+                var resolved = false;
+                function resolveAnchor() {
+                    if (resolved) return;
+                    if (sel && sel.anchorNode) {
+                        var n = sel.anchorNode;
+                        var el2 = n.nodeType === 1 ? n : n.parentElement;
+                        var newAnchor = el2 ? el2.closest('a[href="#placeholder-new-link"]') : null;
+                        if (newAnchor) {
+                            resolved = true;
+                            openModal(newAnchor, comp);
+                            return;
+                        }
+                    }
+                    // cleanup if not found
+                    if (!resolved) {
+                        resolved = true;
+                        try { rte.exec('unlink'); } catch(e2) {}
                     }
                 }
-            } catch(e) {}
-        }, 50);
-
-        // Make link open in new tab if external
-        try {
-            var linkEl = sel.anchorNode;
-            var linkParent = linkEl ? (linkEl.nodeType === 1 ? linkEl : linkEl.parentElement) : null;
-            var newAnchor = linkParent ? linkParent.closest('a') : null;
-            if (newAnchor && /^https?:\/\//.test(url)) {
-                newAnchor.setAttribute('target', '_blank');
-                newAnchor.setAttribute('rel', 'noopener noreferrer');
+                var iframeBody = iframe2 ? (iframe2.contentDocument || iframe2.contentWindow.document).body : null;
+                if (iframeBody) {
+                    var obs = new MutationObserver(function() { obs.disconnect(); resolveAnchor(); });
+                    obs.observe(iframeBody, { childList: true, subtree: true });
+                }
+                setTimeout(resolveAnchor, 0);
             }
-        } catch(e) {}
-    }
-});
-
-editor.RichTextEditor.add('unlink', {
-    icon: '<span style="transform:scale(.85);display:inline-block;font-style:normal;" title="Hapus Link">🔗✕</span>',
-    attributes: { title: 'Hapus Link' },
-    result: function(rte) {
-        rte.exec('unlink');
-    }
-});
-
-// Save selection on mousedown so the link button click doesn't lose it
-editor.on('rteToolbarShow', function(el) {
-    var iframe = editor.Canvas.getFrameEl ? editor.Canvas.getFrameEl() : null;
-    var targetDoc = iframe ? iframe.contentDocument : document;
-    if (!targetDoc) return;
-
-    targetDoc.addEventListener('mousedown', function saveSelectionHandler(e) {
-        var sel = targetDoc.defaultView ? targetDoc.defaultView.getSelection() : null;
-        if (!sel || sel.rangeCount === 0) return;
-        var range = sel.getRangeAt(0);
-        // Store on the rte object so the button result callback can retrieve it
-        if (editor.RichTextEditor && editor.RichTextEditor.getToolbarEl) {
-            // attach to current rte instance via a closure variable
-            window.__gjsLastRange = range.cloneRange();
-        }
-    }, { once: false, capture: true });
-});
-
-// Patch rte._savedRange via the rteToolbarShow event which exposes the rte object
-editor.on('component:selected', function() {
-    var rte = editor.RichTextEditor;
-    if (!rte) return;
-    // Monkey-patch the existing add so that result callbacks can access saved range
-    var iframe = editor.Canvas.getFrameEl ? editor.Canvas.getFrameEl() : null;
-    var frameWin = iframe ? iframe.contentWindow : null;
-    if (!frameWin) return;
-
-    frameWin.document.addEventListener('selectionchange', function() {
-        var sel = frameWin.getSelection();
-        if (sel && sel.rangeCount > 0) {
-            window.__gjsLastRange = sel.getRangeAt(0).cloneRange();
-        }
+        });
     });
-});
 
-// Override the link button result to inject _savedRange from __gjsLastRange
-// (simpler: patch via RTE enable event)
-editor.on('rte:enable', function(view, rte) {
-    if (!rte) return;
-    // Save selection on every selectionchange inside the editable element
-    var el = rte.el;
-    if (!el) return;
-    var ownerDoc = el.ownerDocument;
-    ownerDoc.addEventListener('selectionchange', function() {
-        var sel = ownerDoc.defaultView ? ownerDoc.defaultView.getSelection() : null;
-        if (sel && sel.rangeCount > 0) {
-            rte._savedRange = sel.getRangeAt(0).cloneRange();
-        }
+        editor.RichTextEditor.add('link', {
+            icon: '<span title="Edit/Tambah Link" style="font-style:normal;font-size:14px;">🔗</span>',
+            attributes: { title: 'Edit/Tambah Link' },
+            result: function(rte, action) {
+                var iframe = editor.Canvas.getFrameEl ? editor.Canvas.getFrameEl() : null;
+                var frameWin = iframe ? iframe.contentWindow : window;
+                var sel = frameWin.getSelection();
+                var comp = editor.getSelected();
+
+                // Case 1: cursor is already inside an <a> — open modal immediately.
+                var anchor = null;
+                if (sel && sel.anchorNode) {
+                    var node = sel.anchorNode;
+                    var el = node.nodeType === 1 ? node : node.parentElement;
+                    anchor = el ? el.closest('a') : null;
+                }
+                if (anchor) {
+                    openModal(anchor, comp);
+                    return;
+                }
+
+                // Case 2: plain text is selected — inject a temporary link, then
+                // wait for the DOM mutation before opening the modal so the anchor
+                // element is guaranteed to exist. Use MutationObserver with a
+                // setTimeout fallback for browsers that batch DOM updates.
+                var iframeDoc = iframe ? (iframe.contentDocument || frameWin.document) : document;
+                var resolved = false;
+
+                function resolveAnchor() {
+                    if (resolved) return;
+                    resolved = true;
+                    if (observer) { try { observer.disconnect(); } catch(e) {} }
+                    if (sel && sel.anchorNode) {
+                        var n = sel.anchorNode;
+                        var e2 = n.nodeType === 1 ? n : n.parentElement;
+                        anchor = e2 ? e2.closest('a') : null;
+                    }
+                    // If still null, refuse to open to avoid persisting the placeholder.
+                    if (!anchor) {
+                        // Clean up the injected placeholder if present.
+                        try {
+                            var ph = iframeDoc.querySelector('a[href="#placeholder-new-link"]');
+                            if (ph) {
+                                var txt = document.createTextNode(ph.textContent);
+                                ph.parentNode.replaceChild(txt, ph);
+                            }
+                        } catch(e) {}
+                        return;
+                    }
+                    openModal(anchor, comp);
+                }
+
+                var observer = null;
+                try {
+                    observer = new (frameWin.MutationObserver || MutationObserver)(function() {
+                        resolveAnchor();
+                    });
+                    observer.observe(iframeDoc.body || iframeDoc.documentElement, {
+                        childList: true, subtree: true, attributes: true
+                    });
+                } catch(e) { observer = null; }
+
+                rte.exec('createLink', '#placeholder-new-link');
+
+                // Fallback: if MutationObserver already fired synchronously or isn't
+                // available, resolveAnchor is idempotent — the setTimeout guarantees
+                // at least one async tick for browsers that defer execCommand mutations.
+                setTimeout(resolveAnchor, 0);
+            }
+        });
     });
-});
+})();
 
 // -----------------------------------------------
 // Add custom page builder blocks
