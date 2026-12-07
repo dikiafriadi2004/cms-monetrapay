@@ -243,7 +243,12 @@ class PageBuilderController extends Controller
             ]);
 
             // Sanitize HTML: strip <script>, on* attributes, javascript: URIs
-            $cleanHtml = $this->sanitizeBuilderHtml($validated['gjs_html'] ?? '');
+            // Also strip the <body> wrapper that editor.getHtml() always adds —
+            // storing <body> inside page->content causes invalid markup in frontend.
+            $rawHtml = $validated['gjs_html'] ?? '';
+            $rawHtml = preg_replace('/^\s*<body[^>]*>/i', '', $rawHtml);
+            $rawHtml = preg_replace('/<\/body\s*>\s*$/i', '', $rawHtml);
+            $cleanHtml = $this->sanitizeBuilderHtml($rawHtml);
 
             // Sanitize CSS: prevent </style> injection and javascript: in values
             // Also strip protectedCss global rules that GrapesJS appends
