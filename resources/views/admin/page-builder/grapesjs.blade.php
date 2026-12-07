@@ -506,37 +506,87 @@ function loadRecentAssetsFromFileManager() {
         if (!url) { closeModal(); return; }
         if (!/^(https?:|mailto:|tel:|wa\.me|\/|#)/.test(url)) url = 'https://' + url;
 
-        if (currentLinkEl) {
-            currentLinkEl.setAttribute('href', url);
-            if (newtabCheck.checked) {
-                currentLinkEl.setAttribute('target', '_blank');
-                currentLinkEl.setAttribute('rel', 'noopener noreferrer');
+        // Update through the GrapesJS component API so the model stays in sync.
+        // Direct DOM setAttribute() bypasses the model — changes would be lost on save.
+        var comp = currentComponent || editor.getSelected();
+        if (currentLinkEl && comp) {
+            var linkComp = findComponentForEl(comp, currentLinkEl);
+            if (linkComp && linkComp.get('type') === 'link') {
+                var attrs = Object.assign({}, linkComp.get('attributes') || {});
+                attrs.href = url;
+                if (newtabCheck.checked) {
+                    attrs.target = '_blank';
+                    attrs.rel = 'noopener noreferrer';
+                } else {
+                    delete attrs.target;
+                    delete attrs.rel;
+                }
+                linkComp.set('attributes', attrs);
+                linkComp.trigger('change:attributes');
             } else {
-                currentLinkEl.removeAttribute('target');
-                currentLinkEl.removeAttribute('rel');
+                // Fallback: DOM edit + re-parse via setHTML on the owning component.
+                currentLinkEl.setAttribute('href', url);
+                if (newtabCheck.checked) {
+                    currentLinkEl.setAttribute('target', '_blank');
+                    currentLinkEl.setAttribute('rel', 'noopener noreferrer');
+                } else {
+                    currentLinkEl.removeAttribute('target');
+                    currentLinkEl.removeAttribute('rel');
+                }
+                var ownerComp = comp;
+                while (ownerComp && !ownerComp.getEl()) {
+                    ownerComp = ownerComp.parent ? ownerComp.parent() : null;
+                }
+                if (ownerComp && ownerComp.setHTML) {
+                    ownerComp.setHTML(ownerComp.getEl().innerHTML);
+                }
             }
         }
-
         syncToModel();
         closeModal();
     }
 
+    // Walk the GrapesJS component tree to find the component whose el IS
+    // targetEl or the nearest link-type ancestor that contains targetEl.
+    function findComponentForEl(comp, targetEl) {
+        if (!comp) return null;
+        var el = comp.getEl ? comp.getEl() : null;
+        if (el && (el === targetEl || el.contains(targetEl))) {
+            if (comp.get('type') === 'link') return comp;
+            var children = comp.components ? comp.components() : null;
+            if (children) {
+                for (var i = 0; i < children.length; i++) {
+                    var found = findComponentForEl(children.at(i), targetEl);
+                    if (found) return found;
+                }
+            }
+            return comp;
+        }
+        return null;
+    }
+
     function removeLink() {
-        if (currentLinkEl && currentLinkEl.parentNode) {
-            var text = document.createTextNode(currentLinkEl.textContent);
-            currentLinkEl.parentNode.replaceChild(text, currentLinkEl);
+        var comp = currentComponent || editor.getSelected();
+        if (currentLinkEl && comp) {
+            var linkComp = findComponentForEl(comp, currentLinkEl);
+            if (linkComp && linkComp.get('type') === 'link') {
+                var parent = linkComp.parent ? linkComp.parent() : null;
+                var idx = parent ? parent.components().indexOf(linkComp) : -1;
+                var text = linkComp.getEl() ? linkComp.getEl().textContent : '';
+                if (parent && idx >= 0) {
+                    linkComp.remove();
+                    parent.components().add({ type: 'textnode', content: text }, { at: idx });
+                }
+            } else if (currentLinkEl && currentLinkEl.parentNode) {
+                var textNode = document.createTextNode(currentLinkEl.textContent);
+                currentLinkEl.parentNode.replaceChild(textNode, currentLinkEl);
+            }
         }
         syncToModel();
         closeModal();
     }
 
     function syncToModel() {
-        // GrapesJS tracks DOM changes via its own MutationObserver on the canvas.
-        // Calling comp.set('content', html) would replace the entire component
-        // subtree with a raw HTML string, which destroys child components (links,
-        // text nodes) stored in the GrapesJS model.  Instead we just trigger
-        // the change counter so the UI reflects unsaved changes — GrapesJS will
-        // serialize the actual live DOM state when getProjectData() is called.
         editor.trigger('change:changesCount');
         document.getElementById('save-status').textContent = 'Ada perubahan yang belum disimpan';
     }
