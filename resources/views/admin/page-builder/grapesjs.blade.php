@@ -607,18 +607,11 @@ function loadRecentAssetsFromFileManager() {
         if (!iframe) return;
         var iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
 
-        iframeDoc.addEventListener('dblclick', function(e) {
-            var target = e.target;
-            var anchor = target.tagName === 'A' ? target : target.closest('a');
-            if (!anchor) return;
 
-            e.preventDefault();
-            e.stopPropagation();
+        // Do NOT intercept dblclick on anchors — the user must be able to
+        // double-click to enter RTE text-edit mode and edit the link text.
+        // The link modal is only opened via the 🔗 toolbar button in the RTE.
 
-            // Use selected component, fallback to wrapper to avoid null
-            var comp = editor.getSelected() || editor.getWrapper();
-            openModal(anchor, comp);
-        }, true);
 
         iframeDoc.addEventListener('click', function(e) {
             var anchor = e.target.tagName === 'A' ? e.target : e.target.closest('a');
