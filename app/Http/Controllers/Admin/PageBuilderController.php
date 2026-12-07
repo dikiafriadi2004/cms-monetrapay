@@ -266,12 +266,6 @@ class PageBuilderController extends Controller
             $cleanCss = preg_replace('/\[data-gjs-type="wrapper"\][^}]*\}/s', '', $cleanCss);
             $cleanCss = preg_replace('/\*\{box-sizing:[^}]*\}/s', '', $cleanCss);
 
-            // If the page already has class-based CSS (e.g. from a seeder or a
-            // previous save), keep it — editor.getCss() only returns inline/ID-based
-            // rules and would overwrite the class-based design CSS with an empty string.
-            $existingCss = $page->gjs_css ?? '';
-            $finalCss = !empty(trim($cleanCss)) ? $cleanCss : $existingCss;
-
             // gjs_components and gjs_styles are JSON strings (GrapesJS project data),
             // not HTML — do not run the HTML sanitizer on them or it will corrupt
             // JSON keys/values that contain substrings like "onChange" or "javascript:".
@@ -279,8 +273,9 @@ class PageBuilderController extends Controller
             $gjsComponents = $validated['gjs_components'] ?? '';
             $gjsStyles     = $validated['gjs_styles'] ?? '';
 
+            $projectData = null;
             if ($gjsComponents !== '') {
-                $decoded = json_decode($gjsComponents, true);
+                $projectData = json_decode($gjsComponents, true);
                 if (json_last_error() !== JSON_ERROR_NONE) {
                     return response()->json([
                         'success' => false,
@@ -299,8 +294,63 @@ class PageBuilderController extends Controller
                 }
             }
 
+            // When gjs_components is a GrapesJS project data object, extract CSS
+            // from its `styles` array so that class-based rules (e.g. .kontak-hero)
+            // survive a save/reload cycle without depending on gjs_css being pre-set.
+            $existingCss = $page->gjs_css ?? '';
+            $finalCss    = !empty(trim($cleanCss)) ? $cleanCss : $existingCss;
+
+            if (is_array($projectData) && isset($projectData['styles']) && is_array($projectData['styles'])) {
+                $extractedCss = '';
+                foreach ($projectData['styles'] as $rule) {
+                    $selectors    = $rule['selectors'] ?? [];
+                    $selectorsAdd = $rule['selectorsAdd'] ?? '';
+                    $selectorStr  = implode(',', array_map(function ($s) {
+                        if (is_string($s)) return '.' . $s;
+                        $type = $s['type'] ?? 0;
+                        $name = $s['name'] ?? '';
+                        return $type === 1 ? '.' . $name : $name;
+                    }, $selectors));
+                    if (!empty($selectorsAdd)) {
+                        $selectorStr = trim($selectorStr) . $selectorsAdd;
+                    }
+                    if (empty($selectorStr) || $selectorStr === '*') continue;
+                    $style = $rule['style'] ?? [];
+                    $declarations = '';
+                    foreach ($style as $prop => $val) {
+                        if (is_string($val) && trim($val) !== '') {
+                            $declarations .= $prop . ':' . $val . ';';
+                        }
+                    }
+                    if ($declarations) {
+                        $extractedCss .= $selectorStr . '{' . $declarations . "}\n";
+                    }
+                }
+                if (!empty(trim($extractedCss))) {
+                    // Prepend Google Fonts import if the existing css has it
+                    $fontImport = '';
+                    if (!empty($existingCss) && strpos($existingCss, '@import') !== false) {
+                        preg_match('/@import[^;]+;/', $existingCss, $m);
+                        if (!empty($m[0])) {
+                            $fontImport = $m[0] . "\n";
+                        }
+                    }
+                    $finalCss = $fontImport . $extractedCss;
+                }
+            }
+
+            // When gjs_components is a GrapesJS project data object, also regenerate
+            // the `content` (HTML) column from the editor's getHtml() output so that
+            // the frontend always gets the latest HTML from the editor.
+            // The $cleanHtml from editor.getHtml() is already stripped of <body> wrapper above.
+            $finalContent = $cleanHtml;
+            if (is_array($projectData) && isset($projectData['pages']) && empty(trim($cleanHtml))) {
+                // If editor sent empty html but project data exists, keep existing content
+                $finalContent = $page->content ?? '';
+            }
+
             $page->update([
-                'content'          => $cleanHtml,
+                'content'          => $finalContent,
                 'gjs_css'          => $finalCss,
                 'gjs_components'   => $gjsComponents,
                 'gjs_styles'       => $gjsStyles,

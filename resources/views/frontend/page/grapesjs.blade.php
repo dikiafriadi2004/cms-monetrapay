@@ -29,12 +29,13 @@
 @endsection
 
 @section('content')
-@if($page->gjs_css || $page->gjs_styles)
+@if($page->gjs_css || $page->gjs_styles || $page->gjs_components)
 <style>
 @php
     // gjs_css: the class-based CSS written by the designer (e.g. .kontak-hero {...})
-    // gjs_styles: JSON array of GrapesJS style objects — extract and render as CSS
-    //             so that styles added/changed in the editor are also applied.
+    // gjs_styles: legacy JSON array of GrapesJS style objects
+    // gjs_components: GrapesJS project data JSON — may contain a `styles` array
+    //   that is the authoritative source when the page was saved from the editor.
     $gjsCss = $page->gjs_css ?? '';
 
     // Strip global reset rules that GrapesJS injects from protectedCss
@@ -47,33 +48,69 @@
     $gjsCss = preg_replace('/\[data-gjs-type="wrapper"\][^}]*\}/', '', $gjsCss);
     $gjsCss = preg_replace('/\*\{box-sizing:[^}]*\}/', '', $gjsCss);
 
-    // Also render CSS from gjs_styles (GrapesJS JSON style objects).
-    // Format: [{"selectors":["#id"],"style":{"color":"red"}}, ...]
-    // We convert to plain CSS so styles saved via the editor panel are applied.
-    $gjsStylesCss = '';
-    if (!empty($page->gjs_styles)) {
-        $stylesArr = json_decode($page->gjs_styles, true);
-        if (is_array($stylesArr)) {
-            foreach ($stylesArr as $rule) {
-                // Skip global reset selectors that would bleed into the layout
-                $selectors = $rule['selectors'] ?? [];
-                $selectorsAdd = $rule['selectorsAdd'] ?? '';
-                $combined = is_array($selectors) ? implode(',', array_map(fn($s) => is_string($s) ? $s : ($s['name'] ?? ''), $selectors)) : '';
-                $combined = trim($combined . ' ' . $selectorsAdd);
-                if (empty($combined) || $combined === '*' || preg_match('/^body\s*$/', $combined)) continue;
-                $style = $rule['style'] ?? [];
-                if (empty($style)) continue;
-                $declarations = '';
-                foreach ($style as $prop => $val) {
-                    if (is_string($val) && trim($val) !== '') {
-                        $declarations .= $prop . ':' . $val . ';';
-                    }
-                }
-                if ($declarations) {
-                    $gjsStylesCss .= $combined . '{' . $declarations . '}' . "\n";
+    // Helper: convert a GrapesJS styles array to a CSS string.
+    $renderStylesArray = function (array $stylesArr): string {
+        $css = '';
+        foreach ($stylesArr as $rule) {
+            $selectors    = $rule['selectors'] ?? [];
+            $selectorsAdd = $rule['selectorsAdd'] ?? '';
+            $selectorStr  = implode(',', array_map(
+                fn($s) => is_string($s) ? $s : (isset($s['type']) && $s['type'] === 1 ? '.' . ($s['name'] ?? '') : ($s['name'] ?? '')),
+                $selectors
+            ));
+            if (!empty($selectorsAdd)) {
+                $selectorStr = trim($selectorStr) . $selectorsAdd;
+            }
+            if (empty($selectorStr) || $selectorStr === '*' || preg_match('/^body\s*$/', $selectorStr)) continue;
+            $style = $rule['style'] ?? [];
+            if (empty($style)) continue;
+            $declarations = '';
+            foreach ($style as $prop => $val) {
+                if (is_string($val) && trim($val) !== '') {
+                    $declarations .= $prop . ':' . $val . ';';
                 }
             }
+            if ($declarations) {
+                $css .= $selectorStr . '{' . $declarations . '}' . "\n";
+            }
         }
+        return $css;
+    };
+
+    $gjsStylesCss = '';
+
+    // 1. Try to extract styles from gjs_components (GrapesJS project data).
+    //    This is the authoritative source after a save from the editor.
+    if (!empty($page->gjs_components)) {
+        $projectData = json_decode($page->gjs_components, true);
+        if (is_array($projectData) && isset($projectData['styles']) && is_array($projectData['styles'])) {
+            $gjsStylesCss = $renderStylesArray($projectData['styles']);
+        }
+    }
+
+    // 2. Fall back to gjs_styles (legacy standalone styles column) if project data
+    //    had no styles array.
+    if (empty($gjsStylesCss) && !empty($page->gjs_styles)) {
+        $stylesArr = json_decode($page->gjs_styles, true);
+        if (is_array($stylesArr)) {
+            $gjsStylesCss = $renderStylesArray($stylesArr);
+        }
+    }
+
+    // If we extracted styles from project data, they supersede gjs_css for
+    // class-based rules — but we still keep gjs_css for the @import font line.
+    $fontImport = '';
+    if (!empty($gjsCss) && str_contains($gjsCss, '@import')) {
+        preg_match('/@import[^;]+;/', $gjsCss, $m);
+        if (!empty($m[0])) {
+            $fontImport = $m[0];
+        }
+    }
+    // If project data provided styles, merge font import + extracted CSS + fallback gjs_css.
+    // Otherwise render gjs_css as-is.
+    if (!empty($gjsStylesCss)) {
+        $gjsCss = (!empty($fontImport) ? $fontImport . "\n" : '') . $gjsStylesCss;
+        $gjsStylesCss = ''; // already merged above
     }
 @endphp
 {!! $gjsCss !!}
