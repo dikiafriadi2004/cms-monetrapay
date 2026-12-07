@@ -29,13 +29,16 @@
 @endsection
 
 @section('content')
-@if($page->gjs_css)
+@if($page->gjs_css || $page->gjs_styles)
 <style>
-{{-- Scope GrapesJS CSS to .gjs-page-content only to prevent leaking into navbar/footer --}}
 @php
+    // gjs_css: the class-based CSS written by the designer (e.g. .kontak-hero {...})
+    // gjs_styles: JSON array of GrapesJS style objects — extract and render as CSS
+    //             so that styles added/changed in the editor are also applied.
     $gjsCss = $page->gjs_css ?? '';
-    // Remove protectedCss block that GrapesJS appends (global reset rules)
-    // These rules start with "* { box-sizing" or "body {" and would break the layout
+
+    // Strip global reset rules that GrapesJS injects from protectedCss
+    // (body font-family, * box-sizing, etc.) — these break the main layout.
     $gjsCss = preg_replace('/\*\s*\{[^}]*box-sizing[^}]*\}/', '', $gjsCss);
     $gjsCss = preg_replace('/body\s*\{[^}]*font-family[^}]*\}/', '', $gjsCss);
     $gjsCss = preg_replace('/img\s*\{[^}]*max-width[^}]*\}/', '', $gjsCss);
@@ -43,8 +46,38 @@
     $gjsCss = preg_replace('/section\s*,\s*div\s*\{[^}]*\}/', '', $gjsCss);
     $gjsCss = preg_replace('/\[data-gjs-type="wrapper"\][^}]*\}/', '', $gjsCss);
     $gjsCss = preg_replace('/\*\{box-sizing:[^}]*\}/', '', $gjsCss);
+
+    // Also render CSS from gjs_styles (GrapesJS JSON style objects).
+    // Format: [{"selectors":["#id"],"style":{"color":"red"}}, ...]
+    // We convert to plain CSS so styles saved via the editor panel are applied.
+    $gjsStylesCss = '';
+    if (!empty($page->gjs_styles)) {
+        $stylesArr = json_decode($page->gjs_styles, true);
+        if (is_array($stylesArr)) {
+            foreach ($stylesArr as $rule) {
+                // Skip global reset selectors that would bleed into the layout
+                $selectors = $rule['selectors'] ?? [];
+                $selectorsAdd = $rule['selectorsAdd'] ?? '';
+                $combined = is_array($selectors) ? implode(',', array_map(fn($s) => is_string($s) ? $s : ($s['name'] ?? ''), $selectors)) : '';
+                $combined = trim($combined . ' ' . $selectorsAdd);
+                if (empty($combined) || $combined === '*' || preg_match('/^body\s*$/', $combined)) continue;
+                $style = $rule['style'] ?? [];
+                if (empty($style)) continue;
+                $declarations = '';
+                foreach ($style as $prop => $val) {
+                    if (is_string($val) && trim($val) !== '') {
+                        $declarations .= $prop . ':' . $val . ';';
+                    }
+                }
+                if ($declarations) {
+                    $gjsStylesCss .= $combined . '{' . $declarations . '}' . "\n";
+                }
+            }
+        }
+    }
 @endphp
 {!! $gjsCss !!}
+{!! $gjsStylesCss !!}
 </style>
 @endif
 

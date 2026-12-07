@@ -251,12 +251,13 @@ class PageBuilderController extends Controller
             $cleanHtml = $this->sanitizeBuilderHtml($rawHtml);
 
             // Sanitize CSS: prevent </style> injection and javascript: in values
-            // Also strip protectedCss global rules that GrapesJS appends
-            // (body reset, * box-sizing, etc.) — these break frontend layout
+            // Strip only protectedCss global reset rules that GrapesJS appends.
+            // We preserve the original class-based CSS (gjs_css) and also save
+            // the editor's computed CSS into gjs_styles so both are rendered.
             $rawCss = $validated['gjs_css'] ?? '';
             $cleanCss = preg_replace('/<\/style\s*>/i', '', $rawCss);
             $cleanCss = preg_replace('/javascript\s*:/i', '', $cleanCss);
-            // Strip global reset rules that GrapesJS injects from protectedCss
+            // Strip global reset rules injected by GrapesJS protectedCss
             $cleanCss = preg_replace('/\*\s*\{[^}]*box-sizing[^}]*\}/s', '', $cleanCss);
             $cleanCss = preg_replace('/body\s*\{[^}]*font-family[^}]*\}/s', '', $cleanCss);
             $cleanCss = preg_replace('/img\s*\{[^}]*max-width[^}]*\}/s', '', $cleanCss);
@@ -264,6 +265,12 @@ class PageBuilderController extends Controller
             $cleanCss = preg_replace('/section\s*,\s*div\s*\{[^}]*\}/s', '', $cleanCss);
             $cleanCss = preg_replace('/\[data-gjs-type="wrapper"\][^}]*\}/s', '', $cleanCss);
             $cleanCss = preg_replace('/\*\{box-sizing:[^}]*\}/s', '', $cleanCss);
+
+            // If the page already has class-based CSS (e.g. from a seeder or a
+            // previous save), keep it — editor.getCss() only returns inline/ID-based
+            // rules and would overwrite the class-based design CSS with an empty string.
+            $existingCss = $page->gjs_css ?? '';
+            $finalCss = !empty(trim($cleanCss)) ? $cleanCss : $existingCss;
 
             // gjs_components and gjs_styles are JSON strings (GrapesJS project data),
             // not HTML — do not run the HTML sanitizer on them or it will corrupt
@@ -294,10 +301,10 @@ class PageBuilderController extends Controller
 
             $page->update([
                 'content'          => $cleanHtml,
-                'gjs_css'          => $cleanCss,
+                'gjs_css'          => $finalCss,
                 'gjs_components'   => $gjsComponents,
                 'gjs_styles'       => $gjsStyles,
-                'use_page_builder' => true, // Mark as GrapesJS page only when actually saved
+                'use_page_builder' => true,
             ]);
 
             return response()->json([
