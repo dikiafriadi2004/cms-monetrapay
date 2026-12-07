@@ -531,26 +531,14 @@ function loadRecentAssetsFromFileManager() {
     }
 
     function syncToModel() {
-        var selected = currentComponent || editor.getSelected();
-        if (!selected) return;
-
-        var comp = selected;
-        var el = null;
-        while (comp) {
-            el = comp.getEl ? comp.getEl() : null;
-            if (el) break;
-            comp = comp.parent ? comp.parent() : null;
-        }
-        if (!el || !comp) return;
-
-        try {
-            var newHtml = el.innerHTML;
-            comp.set('content', newHtml);
-            editor.trigger('change:changesCount');
-            document.getElementById('save-status').textContent = 'Ada perubahan yang belum disimpan';
-        } catch(e) {
-            console.error('syncToModel error:', e);
-        }
+        // GrapesJS tracks DOM changes via its own MutationObserver on the canvas.
+        // Calling comp.set('content', html) would replace the entire component
+        // subtree with a raw HTML string, which destroys child components (links,
+        // text nodes) stored in the GrapesJS model.  Instead we just trigger
+        // the change counter so the UI reflects unsaved changes — GrapesJS will
+        // serialize the actual live DOM state when getProjectData() is called.
+        editor.trigger('change:changesCount');
+        document.getElementById('save-status').textContent = 'Ada perubahan yang belum disimpan';
     }
 
     btnOk.addEventListener('click', saveLink);
@@ -725,6 +713,12 @@ function savePage() {
     var btn = document.getElementById('btn-save');
     btn.textContent = '⏳ Menyimpan...';
     btn.disabled = true;
+
+    // Deselect the active component so any open RTE commits its changes to the
+    // GrapesJS model before we serialize.  Without this, text/link edits that
+    // the user made inside the RTE but hasn't yet clicked outside may not yet
+    // be reflected in getProjectData().
+    editor.select(null);
 
     // Use FormData instead of URLSearchParams to handle large content
     var formData = new FormData();
