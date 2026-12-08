@@ -54,6 +54,14 @@ class Blog extends Model
         ];
     }
 
+    // Scope: hanya blog yang sudah published
+    public function scopePublished($query)
+    {
+        return $query->where('status', 'published')
+                     ->whereNotNull('published_at')
+                     ->where('published_at', '<=', now());
+    }
+
     public function author(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');

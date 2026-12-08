@@ -15,175 +15,90 @@ class PageFrontController extends Controller
     ) {}
 
     /**
-     * Show a static page by slug.
+     * Show a page by slug.
+     *
+     * Two modes:
+     *  - use_page_builder = true  → GrapesJS visual editor output (grapesjs.blade.php)
+     *  - use_page_builder = false → TinyMCE content + chosen template
      */
     public function show(string $slug)
     {
-        $segments = array_values(array_filter(explode('/', trim($slug, '/'))));
-        $page = null;
-        $parentId = null;
+        $segments  = array_values(array_filter(explode('/', trim($slug, '/'))));
+        $page      = null;
+        $parentId  = null;
+
         foreach ($segments as $i => $segment) {
-            $query = Page::where('slug', $segment)
-                ->where('status', 'published');
-            // First segment: allow top-level and (back-compat) direct child slug;
-            // subsequent segments must be children of the previous page.
+            $query = Page::where('slug', $segment)->where('status', 'published');
             if ($i > 0) {
                 $query->where('parent_id', $parentId);
             }
             $page = $query->first();
-            if (! $page) {
-                break;
-            }
+            if (! $page) break;
             $parentId = $page->id;
         }
 
-        // Page not found — show a graceful "coming soon" page instead of 500
         if (! $page) {
-            return response()->view('frontend.page.not-found', [
-                'slug' => $slug,
-            ], 404);
+            return response()->view('frontend.page.not-found', ['slug' => $slug], 404);
         }
 
-        // GrapesJS pages — has gjs_css set means designed with Visual Editor
-        if (!empty($page->gjs_css)) {
-            return $this->showWithGrapesJs($page);
-        }
-
-        // Legacy page builder
-        if ($page->use_page_builder) {
-            return $this->showWithPageBuilder($page);
-        }
-
-        // Enhance content (lazy images, secure external links)
-        $page->content = $this->contentEnhancer->enhance($page->content);
-
-        // SEO data
-        $canonicalUrl = $this->seoService->getCanonicalUrl($page);
-        $metaTags = $this->seoService->getMetaTags($page);
-        $ogTags = $this->seoService->getOpenGraphTags($page, $canonicalUrl);
-        $twitterTags = $this->seoService->getTwitterCardTags($page);
+        $canonicalUrl   = $this->seoService->getCanonicalUrl($page);
+        $metaTags       = $this->seoService->getMetaTags($page);
+        $ogTags         = $this->seoService->getOpenGraphTags($page, $canonicalUrl);
+        $twitterTags    = $this->seoService->getTwitterCardTags($page);
         $structuredData = $this->seoService->getStructuredData($page);
+        $breadcrumbs    = $this->buildBreadcrumbs($page);
 
-        // Build breadcrumb
-        $breadcrumbs = $this->buildBreadcrumbs($page);
+        // ── Mode 1: Visual Editor (GrapesJS) ────────────────────────────────
+        if ($page->use_page_builder) {
+            return view('frontend.page.grapesjs', compact(
+                'page', 'breadcrumbs', 'canonicalUrl',
+                'metaTags', 'ogTags', 'twitterTags', 'structuredData',
+            ));
+        }
 
-        // Choose template based on page template field
+        // ── Mode 2: TinyMCE content + template ──────────────────────────────
+        $page->content = $this->contentEnhancer->enhance($page->content ?? '');
+
         $templateMap = [
-            'full-width'   => 'frontend.page.template-full-width',
-            'sidebar-right'=> 'frontend.page.template-sidebar-right',
-            'sidebar-left' => 'frontend.page.template-sidebar-left',
-            'landing'      => 'frontend.page.template-landing',
-            'docs'         => 'frontend.page.template-docs',
+            'full-width'    => 'frontend.page.template-full-width',
+            'sidebar-right' => 'frontend.page.template-sidebar-right',
+            'sidebar-left'  => 'frontend.page.template-sidebar-left',
+            'landing'       => 'frontend.page.template-landing',
+            'docs'          => 'frontend.page.template-docs',
         ];
 
         $viewName = $templateMap[$page->template] ?? 'frontend.page.show';
 
-        // Fallback to show if template view doesn't exist
         if (! view()->exists($viewName)) {
             $viewName = 'frontend.page.show';
         }
 
         return view($viewName, compact(
-            'page',
-            'breadcrumbs',
-            'canonicalUrl',
-            'metaTags',
-            'ogTags',
-            'twitterTags',
-            'structuredData',
+            'page', 'breadcrumbs', 'canonicalUrl',
+            'metaTags', 'ogTags', 'twitterTags', 'structuredData',
         ));
     }
 
-    /**
-     * Show page designed with GrapesJS Visual Editor
-     */
-    protected function showWithGrapesJs(Page $page)
-    {
-        $canonicalUrl   = $this->seoService->getCanonicalUrl($page);
-        $metaTags       = $this->seoService->getMetaTags($page);
-        $ogTags         = $this->seoService->getOpenGraphTags($page, $canonicalUrl);
-        $twitterTags    = $this->seoService->getTwitterCardTags($page);
-        $structuredData = $this->seoService->getStructuredData($page);
-        $breadcrumbs    = $this->buildBreadcrumbs($page);
-
-        return view('frontend.page.grapesjs', compact(
-            'page', 'breadcrumbs', 'canonicalUrl', 'metaTags',
-            'ogTags', 'twitterTags', 'structuredData',
-        ));
-    }
-
-    /**
-     * Show page with page builder components (legacy)
-     */
-    protected function showWithPageBuilder(Page $page)
-    {
-        // If page was built with GrapesJS (has gjs_css set means GrapesJS was used)
-        if (!empty($page->gjs_css)) {
-            // SEO data
-            $canonicalUrl   = $this->seoService->getCanonicalUrl($page);
-            $metaTags       = $this->seoService->getMetaTags($page);
-            $ogTags         = $this->seoService->getOpenGraphTags($page, $canonicalUrl);
-            $twitterTags    = $this->seoService->getTwitterCardTags($page);
-            $structuredData = $this->seoService->getStructuredData($page);
-            $breadcrumbs    = $this->buildBreadcrumbs($page);
-
-            return view('frontend.page.grapesjs', compact(
-                'page', 'breadcrumbs', 'canonicalUrl', 'metaTags',
-                'ogTags', 'twitterTags', 'structuredData',
-            ));
-        }
-
-        // Load visible components ordered (legacy page builder)
-        $page->load('visibleComponents');
-
-        // SEO data
-        $canonicalUrl   = $this->seoService->getCanonicalUrl($page);
-        $metaTags       = $this->seoService->getMetaTags($page);
-        $ogTags         = $this->seoService->getOpenGraphTags($page, $canonicalUrl);
-        $twitterTags    = $this->seoService->getTwitterCardTags($page);
-        $structuredData = $this->seoService->getStructuredData($page);
-        $breadcrumbs    = $this->buildBreadcrumbs($page);
-
-        return view('frontend.page.builder', compact(
-            'page', 'breadcrumbs', 'canonicalUrl', 'metaTags',
-            'ogTags', 'twitterTags', 'structuredData',
-        ));
-    }
-
-    /**
-     * Build breadcrumb items for a page (including parent hierarchy).
-     */
     protected function buildBreadcrumbs(Page $page): array
     {
-        $items = [];
-
-        // Collect ancestors (with slug path for hierarchical URLs)
-        $current = $page;
-        $ancestors = [];
+        $current       = $page;
         $ancestorSlugs = [];
-        $maxDepth = 10; // Prevent infinite loops
+        $maxDepth      = 10;
+
         while ($current->parent_id && $maxDepth-- > 0) {
             $parent = Page::find($current->parent_id);
-            if (! $parent) {
-                break;
-            }
+            if (! $parent) break;
             array_unshift($ancestorSlugs, $parent);
             $current = $parent;
         }
-        // Build URLs cumulatively top-down (each ancestor links to its own path)
-        $path = [];
+
+        $items = [];
+        $path  = [];
         foreach ($ancestorSlugs as $ancestor) {
-            $path[] = $ancestor->slug;
-            $ancestors[] = [
-                'label' => $ancestor->title,
-                'url' => url('/' . implode('/', $path)),
-            ];
+            $path[]  = $ancestor->slug;
+            $items[] = ['label' => $ancestor->title, 'url' => url('/' . implode('/', $path))];
         }
 
-        // Ancestors are already in top-down order — use directly
-        $items = $ancestors;
-
-        // Add current page (last item, not linked)
         $items[] = ['label' => $page->title, 'url' => ''];
 
         return $items;

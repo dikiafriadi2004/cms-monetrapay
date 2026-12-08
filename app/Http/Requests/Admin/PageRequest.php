@@ -30,7 +30,7 @@ class PageRequest extends FormRequest
             'title' => ['required', 'string', 'max:200'],
             'content' => ['nullable', 'string', 'max:100000'],
             'parent_id' => ['nullable', 'integer', 'exists:pages,id'],
-            'template' => ['nullable', 'string', 'in:default,full-width,sidebar-left,sidebar-right'],
+            'template' => ['nullable', 'string', 'in:default,full-width,sidebar-left,sidebar-right,landing,docs'],
             'status' => ['required', 'in:draft,published'],
             'featured_image' => ['nullable', 'image', 'max:2048', 'mimes:jpg,jpeg,png,webp'],
             'meta_title' => ['nullable', 'string', 'max:60'],

@@ -1,4 +1,4 @@
-﻿{{-- Template: Full Width — tidak ada padding samping, konten melebar penuh --}}
+﻿{{-- Template: Full Width — konten lebar penuh --}}
 @extends('frontend.layouts.app')
 @section('title', $page->meta_title ?: $page->title)
 @section('seo')
@@ -6,25 +6,26 @@
 @endsection
 
 @section('content')
-{{-- Full-width hero bar --}}
-<div class="w-full bg-slate-900 pt-0 pb-12 px-4">
-    <div class="max-w-screen-xl mx-auto">
-        <x-frontend.breadcrumb :items="$breadcrumbs ?? []" class="mb-3" />
-        <h1 class="text-3xl md:text-5xl font-extrabold text-white leading-tight">{{ $page->title }}</h1>
-    </div>
-</div>
+@include('frontend.page.partials.page-hero')
 
-{{-- Full-width content — no max-width constraint --}}
-<div class="w-full">
+<div class="page-body-fw">
     @if($page->featured_image)
-    <div class="w-full" style="max-height:500px;overflow:hidden">
-        <img src="{{ Storage::url($page->featured_image) }}" alt="{{ $page->title }}"
-             class="w-full object-cover" style="max-height:500px">
+    <div class="page-fw-banner">
+        <img src="{{ Storage::url($page->featured_image) }}" alt="{{ $page->title }}" loading="lazy">
     </div>
     @endif
 
-    <div class="px-4 sm:px-8 lg:px-16 py-12">
-        <div class="prose prose-slate prose-lg max-w-none">{!! $page->content !!}</div>
+    <div class="page-fw-content">
+        <div class="prose-enhanced max-w-none">
+            {!! $page->content !!}
+        </div>
     </div>
 </div>
+
+<style>
+.page-body-fw{background:#fff;}
+.page-fw-banner{width:100%;max-height:480px;overflow:hidden;}
+.page-fw-banner img{width:100%;height:480px;object-fit:cover;display:block;}
+.page-fw-content{max-width:1200px;margin:0 auto;padding:56px 24px 80px;}
+</style>
 @endsection

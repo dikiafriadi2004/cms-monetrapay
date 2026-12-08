@@ -168,14 +168,39 @@
                 </div>
 
                 {{-- Visual Editor (GrapesJS) --}}
-                <div class="bg-white rounded-lg shadow-sm border border-teal-200 p-6">
-                    <h2 class="text-lg font-semibold text-slate-800 mb-3">🎨 Visual Editor</h2>
-                    <p class="text-sm text-slate-500 mb-4">Edit tampilan halaman secara visual dengan drag & drop menggunakan GrapesJS.</p>
-                    <a href="{{ route('admin.pages.grapesjs', $page) }}"
-                       class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 bg-teal-600 text-white text-sm font-semibold rounded-lg hover:bg-teal-700 transition-colors">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
-                        Buka Visual Editor
-                    </a>
+                <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-6 space-y-4">
+                    <h2 class="text-lg font-semibold text-slate-800">🎨 Mode Editor</h2>
+
+                    {{-- Toggle use_page_builder --}}
+                    <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-200">
+                        <div>
+                            <div class="text-sm font-semibold text-slate-700">Visual Editor (GrapesJS)</div>
+                            <div class="text-xs text-slate-500 mt-0.5">Drag & drop, design visual</div>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="hidden" name="use_page_builder" value="0">
+                            <input type="checkbox" name="use_page_builder" id="use_page_builder" value="1"
+                                   class="sr-only peer"
+                                   onchange="togglePageBuilder()"
+                                   {{ old('use_page_builder', $page->use_page_builder) ? 'checked' : '' }}>
+                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-teal-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-teal-600"></div>
+                        </label>
+                    </div>
+
+                    {{-- GrapesJS ON: show open editor button --}}
+                    <div id="pb-active-section" class="{{ old('use_page_builder', $page->use_page_builder) ? '' : 'hidden' }}">
+                        <a href="{{ route('admin.pages.grapesjs', $page) }}"
+                           class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-teal-600 text-white text-sm font-semibold rounded-lg hover:bg-teal-700 transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                            Buka Visual Editor
+                        </a>
+                        <p class="text-xs text-slate-400 mt-2 text-center">Konten diatur di Visual Editor. TinyMCE dinonaktifkan.</p>
+                    </div>
+
+                    {{-- GrapesJS OFF: show template picker hint --}}
+                    <div id="pb-inactive-section" class="{{ old('use_page_builder', $page->use_page_builder) ? 'hidden' : '' }}">
+                        <p class="text-xs text-slate-500">Editor teks (TinyMCE) aktif. Pilih template di bawah untuk mengatur tampilan halaman.</p>
+                    </div>
                 </div>
 
                 {{-- Template --}}

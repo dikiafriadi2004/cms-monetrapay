@@ -1,4 +1,4 @@
-﻿{{-- Template: Sidebar Kanan — konten 2/3, sidebar 1/3 di kanan --}}
+﻿{{-- Template: Sidebar Kanan — konten 2/3 kiri, sidebar 1/3 kanan --}}
 @extends('frontend.layouts.app')
 @section('title', $page->meta_title ?: $page->title)
 @section('seo')
@@ -6,38 +6,41 @@
 @endsection
 
 @section('content')
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-0 pb-10">
-    <x-frontend.breadcrumb :items="$breadcrumbs ?? []" />
+@include('frontend.page.partials.page-hero')
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-10 mt-6">
-        {{-- Main content --}}
-        <main class="lg:col-span-2">
-            <h1 class="text-3xl md:text-4xl font-extrabold text-slate-800 mb-6 leading-tight">{{ $page->title }}</h1>
+<div class="page-body-sb">
+    <div class="page-sb-container">
 
+        {{-- Main --}}
+        <main class="page-sb-main">
             @if($page->featured_image)
-            <img src="{{ Storage::url($page->featured_image) }}" alt="{{ $page->title }}"
-                 class="w-full rounded-2xl mb-8 object-cover max-h-80">
+            <figure class="page-featured-image">
+                <img src="{{ Storage::url($page->featured_image) }}" alt="{{ $page->title }}" loading="lazy">
+            </figure>
             @endif
 
-            <div class="prose prose-slate prose-lg max-w-none">{!! $page->content !!}</div>
+            <div class="prose-enhanced">
+                {!! $page->content !!}
+            </div>
         </main>
 
-        {{-- Sidebar right --}}
-        <aside class="lg:col-span-1 space-y-6">
-            {{-- Recent pages --}}
-            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
-                <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wider mb-4">Halaman Lainnya</h3>
+        {{-- Sidebar --}}
+        <aside class="page-sb-aside">
+
+            {{-- Related pages --}}
+            <div class="sb-widget">
+                <h3 class="sb-widget-title">Halaman Lainnya</h3>
                 @php
                     $relatedPages = \App\Models\Page::where('status','published')
                         ->where('id','!=',$page->id)
-                        ->latest()->limit(6)->get();
+                        ->whereNull('deleted_at')
+                        ->orderBy('title')->limit(8)->get();
                 @endphp
-                <ul class="space-y-2">
+                <ul class="sb-page-list">
                     @foreach($relatedPages as $rp)
                     <li>
-                        <a href="{{ url('/'.$rp->slug) }}"
-                           class="flex items-center gap-2 text-sm text-slate-600 hover:text-primary transition-colors py-1.5 border-b border-slate-50 last:border-0">
-                            <svg class="w-3.5 h-3.5 shrink-0 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                        <a href="{{ url('/'.$rp->slug) }}">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
                             {{ $rp->title }}
                         </a>
                     </li>
@@ -45,36 +48,59 @@
                 </ul>
             </div>
 
-            {{-- Contact widget --}}
-            <div class="rounded-2xl p-6 text-white" style="background:var(--theme-primary,#3D9E7A)">
-                <h3 class="font-bold mb-2">Ada Pertanyaan?</h3>
-                <p class="text-sm text-white/80 mb-4">Hubungi tim kami untuk informasi lebih lanjut.</p>
-                <a href="{{ url('/kontak') }}"
-                   class="inline-block px-4 py-2 bg-white text-sm font-bold rounded-xl hover:bg-slate-100 transition-colors"
-                   style="color:var(--theme-primary,#3D9E7A)">
-                    Hubungi Kami
-                </a>
+            {{-- CTA Widget --}}
+            <div class="sb-widget sb-cta">
+                <div class="sb-cta-icon">💬</div>
+                <h3>Ada Pertanyaan?</h3>
+                <p>Tim kami siap membantu Anda 24/7.</p>
+                <a href="{{ url('/kontak') }}" class="sb-cta-btn">Hubungi Kami</a>
             </div>
 
-            {{-- Recent blogs --}}
-            @php $recentBlogs = \App\Models\Blog::published()->latest()->limit(3)->get(); @endphp
+            {{-- Recent Blog --}}
+            @php $recentBlogs = \App\Models\Blog::published()->latest('published_at')->limit(3)->get(); @endphp
             @if($recentBlogs->isNotEmpty())
-            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
-                <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wider mb-4">Artikel Terbaru</h3>
-                <ul class="space-y-4">
+            <div class="sb-widget">
+                <h3 class="sb-widget-title">Artikel Terbaru</h3>
+                <ul class="sb-blog-list">
                     @foreach($recentBlogs as $blog)
                     <li>
-                        <a href="{{ route('blog.show', $blog->slug) }}"
-                           class="block text-sm font-semibold text-slate-700 hover:text-primary transition-colors leading-snug">
-                            {{ $blog->title }}
-                        </a>
-                        <p class="text-xs text-slate-400 mt-0.5">{{ $blog->published_at?->diffForHumans() }}</p>
+                        <a href="{{ route('blog.show', $blog->slug) }}">{{ $blog->title }}</a>
+                        <span>{{ $blog->published_at?->diffForHumans() }}</span>
                     </li>
                     @endforeach
                 </ul>
             </div>
             @endif
+
         </aside>
     </div>
 </div>
+
+<style>
+.page-body-sb{background:#f8fafc;padding:48px 24px 80px;}
+.page-sb-container{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 320px;gap:40px;align-items:start;}
+@media(max-width:900px){.page-sb-container{grid-template-columns:1fr;}}
+.page-sb-main{background:#fff;border-radius:16px;padding:40px;box-shadow:0 2px 16px rgba(0,0,0,.05);}
+.page-featured-image{margin:0 0 32px;}
+.page-featured-image img{width:100%;border-radius:12px;object-fit:cover;max-height:360px;}
+.page-sb-aside{display:flex;flex-direction:column;gap:20px;}
+.sb-widget{background:#fff;border-radius:16px;padding:24px;box-shadow:0 2px 16px rgba(0,0,0,.05);}
+.sb-widget-title{font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:1.2px;margin:0 0 16px;}
+.sb-page-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;}
+.sb-page-list li a{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:8px;font-size:13px;color:#475569;text-decoration:none;transition:all .2s;}
+.sb-page-list li a:hover{background:#f0fdf9;color:#3D9E7A;}
+.sb-page-list li a svg{color:#cbd5e1;flex-shrink:0;}
+.sb-cta{background:linear-gradient(135deg,#0f2a1e,#1a4a35);text-align:center;padding:32px 24px;}
+.sb-cta-icon{font-size:2rem;margin-bottom:12px;}
+.sb-cta h3{font-size:1.1rem;font-weight:700;color:#fff;margin:0 0 8px;}
+.sb-cta p{font-size:13px;color:rgba(255,255,255,.7);margin:0 0 20px;}
+.sb-cta-btn{display:inline-block;background:#3D9E7A;color:#fff;padding:10px 24px;border-radius:8px;font-size:13px;font-weight:700;text-decoration:none;transition:background .2s;}
+.sb-cta-btn:hover{background:#2d7a5e;}
+.sb-blog-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;}
+.sb-blog-list li{border-bottom:1px solid #f1f5f9;padding-bottom:12px;}
+.sb-blog-list li:last-child{border:none;padding:0;}
+.sb-blog-list li a{display:block;font-size:13px;font-weight:600;color:#1e293b;text-decoration:none;line-height:1.5;margin-bottom:3px;transition:color .2s;}
+.sb-blog-list li a:hover{color:#3D9E7A;}
+.sb-blog-list li span{font-size:11px;color:#94a3b8;}
+</style>
 @endsection

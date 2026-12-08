@@ -1,49 +1,33 @@
-﻿@extends('frontend.layouts.app')
-
-@section('title', $page->title)
-
+﻿{{-- Template: Default — artikel standar, centered, lebar sedang --}}
+@extends('frontend.layouts.app')
+@section('title', $page->meta_title ?: $page->title)
 @section('seo')
-<x-seo-meta
-    :title="$metaTags['title']"
-    :description="$metaTags['description']"
-    :keywords="$metaTags['keywords']"
-    :canonicalUrl="$canonicalUrl"
-    :ogTags="$ogTags"
-    :twitterTags="$twitterTags"
-    :structuredData="$structuredData"
-/>
+<x-seo-meta :title="$metaTags['title']" :description="$metaTags['description']" :keywords="$metaTags['keywords']" :canonicalUrl="$canonicalUrl" :ogTags="$ogTags" :twitterTags="$twitterTags" :structuredData="$structuredData"/>
 @endsection
 
 @section('content')
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-0 pb-8">
-    {{-- Breadcrumb --}}
-    <x-frontend.breadcrumb :items="$breadcrumbs" />
+@include('frontend.page.partials.page-hero')
 
-    <article class="max-w-4xl mx-auto">
-        <header class="mb-8">
-            <h1 class="text-3xl md:text-4xl font-bold text-slate-800 leading-tight">
-                {{ $page->title }}
-            </h1>
-        </header>
+<div class="page-body-default">
+    <div class="page-body-container">
 
-        {{-- Featured Image --}}
-        @if ($page->featured_image)
-        <figure class="mb-8">
-            <img
-                src="{{ Storage::url($page->featured_image) }}"
-                alt="{{ $page->title }}"
-                loading="lazy"
-                width="800"
-                height="450"
-                class="w-full rounded-xl object-cover max-h-96"
-            >
+        @if($page->featured_image)
+        <figure class="page-featured-image">
+            <img src="{{ Storage::url($page->featured_image) }}" alt="{{ $page->title }}" loading="lazy">
         </figure>
         @endif
 
-        {{-- Page Content --}}
-        <div class="prose-enhanced max-w-none">
+        <div class="prose-enhanced">
             {!! $page->content !!}
         </div>
-    </article>
+
+    </div>
 </div>
+
+<style>
+.page-body-default{background:#fff;padding:56px 24px 80px;}
+.page-body-container{max-width:760px;margin:0 auto;}
+.page-featured-image{margin:0 0 40px;}
+.page-featured-image img{width:100%;border-radius:16px;object-fit:cover;max-height:420px;}
+</style>
 @endsection

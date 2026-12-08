@@ -12,27 +12,37 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Visual Editor — {{ $page->title }}</title>
 
-    {{-- GrapesJS Core --}}
-    <link href="https://unpkg.com/grapesjs@0.21.7/dist/css/grapes.min.css" rel="stylesheet">
-    <script src="https://unpkg.com/grapesjs@0.21.7/dist/grapes.min.js"></script>
-    <script src="https://unpkg.com/grapesjs-preset-webpage@1.0.2/dist/index.js"></script>
-    <script src="https://unpkg.com/grapesjs-blocks-basic@1.0.2/dist/index.js"></script>
+    {{-- GrapesJS Core — served locally for reliability --}}
+    <link href="{{ asset('js/grapesjs/grapes.min.css') }}" rel="stylesheet">
+    <script src="{{ asset('js/grapesjs/grapes.min.js') }}"></script>
+    <script src="{{ asset('js/grapesjs/grapesjs-preset-webpage.min.js') }}"></script>
+    <script src="{{ asset('js/grapesjs/grapesjs-blocks-basic.min.js') }}"></script>
 
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #1a1a2e; }
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #1a1a2e;
+            height: 100%;
+            overflow: hidden;
+        }
 
-        /* Top bar */
+        /* Top bar — fixed so GrapesJS cannot push it out of view */
         #topbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 50px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             background: #0f3460;
             color: #fff;
             padding: 0 16px;
-            height: 50px;
-            z-index: 1000;
-            position: relative;
+            z-index: 99999;
         }
         #topbar .page-title { font-size: 14px; font-weight: 600; opacity: 0.9; }
         #topbar .actions { display: flex; gap: 8px; align-items: center; }
@@ -58,10 +68,14 @@
         #btn-preview { background: {{ $secondaryColor }}; color: #000; }
         #save-status { font-size: 12px; opacity: 0.7; margin-left: 8px; }
 
-        /* GrapesJS wrapper — fill remaining height */
+        /* GrapesJS wrapper — below fixed topbar, fills rest of viewport */
         #gjs-wrapper {
+            position: fixed;
+            top: 50px;
+            left: 0;
+            right: 0;
+            bottom: 0;
             display: flex;
-            height: calc(100vh - 50px);
         }
 
         /* GrapesJS takes full space */
@@ -93,7 +107,7 @@
             color: #fff;
             font-size: 14px;
             font-weight: 500;
-            z-index: 9999;
+            z-index: 999999;
             display: none;
             animation: slideIn 0.3s ease;
         }
@@ -346,6 +360,43 @@ var editor = grapesjs.init({
     richTextEditor: {
         actions: ['bold', 'italic', 'underline', 'strikethrough', 'link', 'wrap'],
     },
+    panels: {
+        defaults: [
+            {
+                id: 'panel-devices',
+                el: '.panel__devices',
+                buttons: [],
+            },
+            {
+                id: 'views',
+                buttons: [
+                    {
+                        id: 'open-blocks',
+                        className: 'fa fa-th-large',
+                        label: '<svg style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>',
+                        command: 'open-blocks',
+                        togglable: false,
+                        title: 'Blocks',
+                        active: true,
+                    },
+                    {
+                        id: 'open-layers',
+                        label: '<svg style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>',
+                        command: 'open-layers',
+                        togglable: false,
+                        title: 'Layers',
+                    },
+                    {
+                        id: 'open-sm',
+                        label: '<svg style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>',
+                        command: 'open-sm',
+                        togglable: false,
+                        title: 'Styles',
+                    },
+                ],
+            },
+        ],
+    },
     assetManager: {
         upload: '{{route("admin.files.upload")}}',
         uploadName: 'file',
@@ -364,6 +415,15 @@ var editor = grapesjs.init({
     canvas: {
         styles: [
             'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap',
+            // Inline canvas helper so CSS grid/flex in HTML content renders correctly in editor
+            'data:text/css;charset=utf-8,' + encodeURIComponent([
+                '*{box-sizing:border-box}',
+                'body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0;padding:16px;background:#fff;color:#334155}',
+                'section,div{box-sizing:border-box}',
+                'img{max-width:100%;height:auto}',
+                'a{color:#3D9E7A;text-decoration:underline}',
+                'input,select,textarea,button{font-family:inherit}',
+            ].join('\n')),
         ],
         scripts: [],
         customBadgeLabel: function(component) { return component.getName(); },
@@ -695,11 +755,13 @@ editor.on('change:changesCount', function() {
     document.getElementById('save-status').textContent = 'Ada perubahan yang belum disimpan';
 });
 
-// Auto-open blocks panel on load and load file manager assets
+// Auto-open blocks panel on load, load file manager assets, and load page content
 editor.on('load', function() {
-    editor.runCommand('open-blocks');
+    try { editor.runCommand('open-blocks'); } catch(e) {}
     // Load file manager images into asset manager
     loadRecentAssetsFromFileManager();
+    // Load page content AFTER editor is ready
+    loadContent();
 });
 
 // Device commands
@@ -718,36 +780,68 @@ function loadContent() {
     .then(function(data) {
         if (data.success) {
             var loadedFromProject = false;
+            var pageCss = data.gjs_css || '';
+
+            // Try loading from gjs_components ONLY if it is valid GrapesJS project data JSON
             if (data.gjs_components && data.gjs_components.length > 2) {
                 try {
                     var projectData = JSON.parse(data.gjs_components);
-                    // Real GrapesJS project data (pages/styles); legacy content
-                    // was stored as plain HTML, which never parses to an object
-                    if (projectData && typeof projectData === 'object' && (projectData.pages || projectData.styles)) {
+                    // Must have 'pages' key — that's the GrapesJS project data format
+                    if (projectData && typeof projectData === 'object' && projectData.pages) {
                         editor.loadProjectData(projectData);
                         loadedFromProject = true;
                     }
                 } catch (e) {
-                    // Legacy: gjs_components stored as plain HTML — fall through
+                    // gjs_components is raw HTML, not JSON — fall through to gjs_html
                 }
             }
+
+            // Load from gjs_html (page content column) if no valid project data
             if (!loadedFromProject) {
-                if (data.gjs_html) {
-                    editor.setComponents(data.gjs_html);
-                }
-                // Re-attach stored CSS as editor styles so a re-save keeps
-                // the page's class-based styling instead of wiping it
-                if (data.gjs_css) {
-                    editor.setStyle(data.gjs_css);
+                var htmlToLoad = data.gjs_html || '';
+                if (htmlToLoad) {
+                    editor.setComponents(htmlToLoad);
                 }
             }
+
+            // ── ALWAYS inject page CSS into canvas iframe ──────────────────────
+            // This makes the canvas look like the frontend regardless of load path.
+            function injectPageCss() {
+                if (!pageCss) return;
+                try {
+                    // GrapesJS 0.21 API
+                    var frameEl = null;
+                    if (editor.Canvas && editor.Canvas.getFrameEl) {
+                        frameEl = editor.Canvas.getFrameEl();
+                    }
+                    if (!frameEl) return;
+                    var frameDoc = frameEl.contentDocument || (frameEl.contentWindow && frameEl.contentWindow.document);
+                    if (!frameDoc || !frameDoc.head) return;
+                    var existing = frameDoc.getElementById('__page_css__');
+                    if (existing) existing.remove();
+                    var styleEl = frameDoc.createElement('style');
+                    styleEl.id = '__page_css__';
+                    styleEl.textContent = pageCss;
+                    frameDoc.head.appendChild(styleEl);
+                } catch(e) {}
+            }
+
+            // Inject at multiple times: canvas may not be ready on first call
+            injectPageCss();
+            setTimeout(injectPageCss, 300);
+            setTimeout(injectPageCss, 800);
+            setTimeout(injectPageCss, 2000);
+
+            // Re-inject when canvas reloads (device switch, etc.)
+            editor.on('canvas:frame:load', function() { setTimeout(injectPageCss, 100); });
+            editor.on('load', function() { setTimeout(injectPageCss, 200); });
         }
     })
     .catch(function(e) {
         console.warn('Could not load content:', e);
     });
 }
-loadContent();
+// loadContent() is now called inside editor.on('load') above, NOT here directly.
 
 // -----------------------------------------------
 // Save page
@@ -765,7 +859,11 @@ function savePage() {
 
     // Use FormData instead of URLSearchParams to handle large content
     var formData = new FormData();
-    formData.append('gjs_html', editor.getHtml());
+    // Strip the <body> wrapper that GrapesJS always wraps around getHtml() output.
+    // We only want the inner content so the server doesn't store invalid markup.
+    var rawHtml = editor.getHtml();
+    rawHtml = rawHtml.replace(/^\s*<body[^>]*>/i, '').replace(/<\/body\s*>\s*$/i, '').trim();
+    formData.append('gjs_html', rawHtml);
     formData.append('gjs_css', editor.getCss());
     formData.append('gjs_components', JSON.stringify(editor.getProjectData()));
     formData.append('gjs_styles', JSON.stringify(editor.getStyle()));

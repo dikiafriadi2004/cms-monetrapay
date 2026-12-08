@@ -231,6 +231,9 @@ class PageBuilderController extends Controller
 
     /**
      * Save GrapesJS editor data.
+     * This is the single source of truth for all GrapesJS-designed pages.
+     * We save gjs_components (project data JSON) and generate content (HTML) from it.
+     * CSS is read from gjs_components['styles'] by the frontend — NOT from gjs_css.
      */
     public function grapesjsSave(Request $request, Page $page): JsonResponse
     {
@@ -242,118 +245,38 @@ class PageBuilderController extends Controller
                 'gjs_styles'     => 'nullable|string',
             ]);
 
-            // Sanitize HTML: strip <script>, on* attributes, javascript: URIs
-            // Also strip the <body> wrapper that editor.getHtml() always adds —
-            // storing <body> inside page->content causes invalid markup in frontend.
+            // Sanitize HTML from editor.getHtml()
             $rawHtml = $validated['gjs_html'] ?? '';
             $rawHtml = preg_replace('/^\s*<body[^>]*>/i', '', $rawHtml);
             $rawHtml = preg_replace('/<\/body\s*>\s*$/i', '', $rawHtml);
+            // Restore @csrf placeholder → @csrf directive for Blade processing on frontend
+            $rawHtml = str_replace('<input type="hidden" name="_token" value="[csrf]"/>', '@csrf', $rawHtml);
             $cleanHtml = $this->sanitizeBuilderHtml($rawHtml);
 
-            // Sanitize CSS: prevent </style> injection and javascript: in values
-            // Strip only protectedCss global reset rules that GrapesJS appends.
-            // We preserve the original class-based CSS (gjs_css) and also save
-            // the editor's computed CSS into gjs_styles so both are rendered.
-            $rawCss = $validated['gjs_css'] ?? '';
-            $cleanCss = preg_replace('/<\/style\s*>/i', '', $rawCss);
-            $cleanCss = preg_replace('/javascript\s*:/i', '', $cleanCss);
-            // Strip global reset rules injected by GrapesJS protectedCss
-            $cleanCss = preg_replace('/\*\s*\{[^}]*box-sizing[^}]*\}/s', '', $cleanCss);
-            $cleanCss = preg_replace('/body\s*\{[^}]*font-family[^}]*\}/s', '', $cleanCss);
-            $cleanCss = preg_replace('/img\s*\{[^}]*max-width[^}]*\}/s', '', $cleanCss);
-            $cleanCss = preg_replace('/a\s*\{[^}]*color:\s*inherit[^}]*\}/s', '', $cleanCss);
-            $cleanCss = preg_replace('/section\s*,\s*div\s*\{[^}]*\}/s', '', $cleanCss);
-            $cleanCss = preg_replace('/\[data-gjs-type="wrapper"\][^}]*\}/s', '', $cleanCss);
-            $cleanCss = preg_replace('/\*\{box-sizing:[^}]*\}/s', '', $cleanCss);
-
-            // gjs_components and gjs_styles are JSON strings (GrapesJS project data),
-            // not HTML — do not run the HTML sanitizer on them or it will corrupt
-            // JSON keys/values that contain substrings like "onChange" or "javascript:".
-            // Validate that they are either empty or parseable JSON objects/arrays.
+            // Validate gjs_components is valid JSON
             $gjsComponents = $validated['gjs_components'] ?? '';
-            $gjsStyles     = $validated['gjs_styles'] ?? '';
-
-            $projectData = null;
             if ($gjsComponents !== '') {
-                $projectData = json_decode($gjsComponents, true);
+                json_decode($gjsComponents);
                 if (json_last_error() !== JSON_ERROR_NONE) {
                     return response()->json([
                         'success' => false,
-                        'message' => 'Data komponen tidak valid (bukan JSON): ' . json_last_error_msg(),
+                        'message' => 'Data komponen tidak valid: ' . json_last_error_msg(),
                     ], 422);
                 }
             }
 
-            if ($gjsStyles !== '') {
-                $decoded = json_decode($gjsStyles, true);
-                if (json_last_error() !== JSON_ERROR_NONE) {
-                    return response()->json([
-                        'success' => false,
-                        'message' => 'Data styles tidak valid (bukan JSON): ' . json_last_error_msg(),
-                    ], 422);
-                }
-            }
+            // Determine final HTML content to store
+            $finalContent = !empty(trim($cleanHtml)) ? $cleanHtml : ($page->content ?? '');
 
-            // When gjs_components is a GrapesJS project data object, extract CSS
-            // from its `styles` array so that class-based rules (e.g. .kontak-hero)
-            // survive a save/reload cycle without depending on gjs_css being pre-set.
-            $existingCss = $page->gjs_css ?? '';
-            $finalCss    = !empty(trim($cleanCss)) ? $cleanCss : $existingCss;
-
-            if (is_array($projectData) && isset($projectData['styles']) && is_array($projectData['styles'])) {
-                $extractedCss = '';
-                foreach ($projectData['styles'] as $rule) {
-                    $selectors    = $rule['selectors'] ?? [];
-                    $selectorsAdd = $rule['selectorsAdd'] ?? '';
-                    $selectorStr  = implode(',', array_map(function ($s) {
-                        if (is_string($s)) return '.' . $s;
-                        $type = $s['type'] ?? 0;
-                        $name = $s['name'] ?? '';
-                        return $type === 1 ? '.' . $name : $name;
-                    }, $selectors));
-                    if (!empty($selectorsAdd)) {
-                        $selectorStr = trim($selectorStr) . $selectorsAdd;
-                    }
-                    if (empty($selectorStr) || $selectorStr === '*') continue;
-                    $style = $rule['style'] ?? [];
-                    $declarations = '';
-                    foreach ($style as $prop => $val) {
-                        if (is_string($val) && trim($val) !== '') {
-                            $declarations .= $prop . ':' . $val . ';';
-                        }
-                    }
-                    if ($declarations) {
-                        $extractedCss .= $selectorStr . '{' . $declarations . "}\n";
-                    }
-                }
-                if (!empty(trim($extractedCss))) {
-                    // Prepend Google Fonts import if the existing css has it
-                    $fontImport = '';
-                    if (!empty($existingCss) && strpos($existingCss, '@import') !== false) {
-                        preg_match('/@import[^;]+;/', $existingCss, $m);
-                        if (!empty($m[0])) {
-                            $fontImport = $m[0] . "\n";
-                        }
-                    }
-                    $finalCss = $fontImport . $extractedCss;
-                }
-            }
-
-            // When gjs_components is a GrapesJS project data object, also regenerate
-            // the `content` (HTML) column from the editor's getHtml() output so that
-            // the frontend always gets the latest HTML from the editor.
-            // The $cleanHtml from editor.getHtml() is already stripped of <body> wrapper above.
-            $finalContent = $cleanHtml;
-            if (is_array($projectData) && isset($projectData['pages']) && empty(trim($cleanHtml))) {
-                // If editor sent empty html but project data exists, keep existing content
-                $finalContent = $page->content ?? '';
-            }
+            // gjs_css: keep existing value — it's the fallback for pages not yet
+            // fully designed in GrapesJS. Frontend now reads CSS from gjs_components['styles'].
+            $finalCss = $page->gjs_css ?? '';
 
             $page->update([
                 'content'          => $finalContent,
                 'gjs_css'          => $finalCss,
                 'gjs_components'   => $gjsComponents,
-                'gjs_styles'       => $gjsStyles,
+                'gjs_styles'       => null, // never store computed CSS styles — frontend reads from gjs_components
                 'use_page_builder' => true,
             ]);
 
@@ -368,12 +291,23 @@ class PageBuilderController extends Controller
 
     /**
      * Load GrapesJS editor data for a page.
+     * Strip Blade-only syntax (@csrf, {{-- --}}) from html before sending
+     * to the editor — GrapesJS renders raw HTML in an iframe and cannot
+     * process Blade directives.
      */
     public function grapesjsLoad(Page $page): JsonResponse
     {
+        $html = $page->content ?? '';
+
+        // Replace @csrf with a visible placeholder so the editor can display the form
+        $html = str_replace('@csrf', '<input type="hidden" name="_token" value="[csrf]"/>', $html);
+
+        // Strip Blade comments {{-- ... --}}
+        $html = preg_replace('/\{\{--.*?--\}\}/s', '', $html);
+
         return response()->json([
             'success'        => true,
-            'gjs_html'       => $page->content ?? '',
+            'gjs_html'       => $html,
             'gjs_css'        => $page->gjs_css ?? '',
             'gjs_components' => $page->gjs_components ?? '',
             'gjs_styles'     => $page->gjs_styles ?? '',
