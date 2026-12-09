@@ -149,11 +149,13 @@ Route::redirect('/admin', '/admin/dashboard')->name('admin');
 if (app()->environment('local', 'staging', 'development')) {
     // Email template preview — admin login required, never active in production
     Route::middleware('auth')->prefix('admin/email-preview')->name('admin.email-preview.')->group(function () {
+        Route::get('/',                     [\App\Http\Controllers\Admin\EmailPreviewController::class, 'index'])->name('index');
         Route::get('reset-password',        [\App\Http\Controllers\Admin\EmailPreviewController::class, 'resetPassword'])->name('reset-password');
         Route::get('contact-confirmation',  [\App\Http\Controllers\Admin\EmailPreviewController::class, 'contactConfirmation'])->name('contact-confirmation');
         Route::get('contact-notification',  [\App\Http\Controllers\Admin\EmailPreviewController::class, 'contactNotification'])->name('contact-notification');
         Route::get('contact-reply',         [\App\Http\Controllers\Admin\EmailPreviewController::class, 'contactReply'])->name('contact-reply');
         Route::get('newsletter-blast',      [\App\Http\Controllers\Admin\EmailPreviewController::class, 'newsletterBlast'])->name('newsletter-blast');
+        Route::get('newsletter-confirm',    [\App\Http\Controllers\Admin\EmailPreviewController::class, 'newsletterConfirm'])->name('newsletter-confirm');
     });
 }
 

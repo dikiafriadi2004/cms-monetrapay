@@ -15,9 +15,13 @@ use Illuminate\View\View;
  */
 class EmailPreviewController extends Controller
 {
-    /**
-     * Preview: password reset email.
-     */
+    /** Index — list semua template email yang bisa di-preview. */
+    public function index(): View
+    {
+        return view('admin.email-preview.index');
+    }
+
+    /** Preview: password reset email. */
     public function resetPassword(): View
     {
         return view('emails.reset-password', [
@@ -25,10 +29,7 @@ class EmailPreviewController extends Controller
         ]);
     }
 
-    /**
-     * Preview: contact confirmation email sent to the submitter.
-     * Uses the most recent real submission if one exists, otherwise a placeholder.
-     */
+    /** Preview: konfirmasi ke pengirim form kontak. */
     public function contactConfirmation(): View
     {
         $submission = ContactSubmission::latest()->first()
@@ -45,13 +46,12 @@ class EmailPreviewController extends Controller
         return view('emails.contact-confirmation', compact('submission'));
     }
 
-    /**
-     * Preview: contact notification email sent to the admin.
-     */
+    /** Preview: notifikasi admin saat ada pesan kontak masuk. */
     public function contactNotification(): View
     {
         $submission = ContactSubmission::latest()->first()
             ?? (object) [
+                'id'         => 0,
                 'name'       => 'Contoh Pengguna',
                 'phone'      => '08123456789',
                 'email'      => 'preview@example.com',
@@ -65,15 +65,13 @@ class EmailPreviewController extends Controller
         return view('emails.contact-notification', compact('submission'));
     }
 
-    /**
-     * Preview: contact reply email sent from admin to submitter.
-     */
+    /** Preview: balasan admin ke pengirim form kontak. */
     public function contactReply(): View
     {
-        $submission = ContactSubmission::latest()->first()
+        // view menggunakan $contact (bukan $submission)
+        $contact = ContactSubmission::latest()->first()
             ?? (object) [
                 'name'       => 'Contoh Pengguna',
-                'phone'      => '08123456789',
                 'email'      => 'preview@example.com',
                 'message'    => 'Saya ingin mendaftar sebagai agen.',
                 'created_at' => now(),
@@ -82,30 +80,43 @@ class EmailPreviewController extends Controller
         $replyMessage = "Halo,\n\nTerima kasih telah menghubungi kami. Tim kami akan segera membantu Anda.\n\nSalam,\nTim Support";
         $adminName    = 'Tim Support';
 
-        return view('emails.contact-reply', compact('submission', 'replyMessage', 'adminName'));
+        return view('emails.contact-reply', compact('contact', 'replyMessage', 'adminName'));
     }
 
-    /**
-     * Preview: newsletter blast email.
-     * Uses the most recent real campaign and subscriber if available.
-     */
+    /** Preview: newsletter blast ke subscriber. */
     public function newsletterBlast(): View
     {
         $campaign = NewsletterCampaign::latest()->first()
             ?? (object) [
                 'subject' => 'Preview: Newsletter Blast',
-                'content' => '<p>Halo Mitra!</p><p>Ini adalah preview tampilan email newsletter Anda.</p><h2>Judul Bagian</h2><p>Isi konten newsletter di sini.</p>',
+                'content' => '<p>Halo Mitra!</p><p>Ini adalah preview tampilan email newsletter Anda.</p>'
+                    . '<h2>Judul Bagian</h2><p>Isi konten newsletter di sini.</p>',
                 'user'    => (object) ['name' => 'Admin'],
             ];
 
         $subscriber = NewsletterSubscriber::latest()->first()
             ?? (object) [
-                'name'  => 'Contoh Subscriber',
-                'email' => 'preview@example.com',
+                'name'               => 'Contoh Subscriber',
+                'email'              => 'preview@example.com',
+                'unsubscribe_token'  => 'preview-token-not-real',
+                'confirmation_token' => 'preview-token-not-real',
             ];
 
         $unsubscribeUrl = url('/newsletter/unsubscribe/preview-token-not-real');
 
         return view('emails.newsletter-blast', compact('campaign', 'subscriber', 'unsubscribeUrl'));
+    }
+
+    /** Preview: konfirmasi langganan newsletter. */
+    public function newsletterConfirm(): View
+    {
+        $subscriber = NewsletterSubscriber::latest()->first()
+            ?? (object) [
+                'name'               => 'Contoh Subscriber',
+                'email'              => 'preview@example.com',
+                'confirmation_token' => 'preview-token-not-real',
+            ];
+
+        return view('emails.newsletter-confirm', compact('subscriber'));
     }
 }
