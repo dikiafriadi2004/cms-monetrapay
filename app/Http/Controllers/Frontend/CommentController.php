@@ -59,6 +59,11 @@ class CommentController extends Controller
             if (! $parent || $parent->blog_id !== $blog->id) {
                 abort(403);
             }
+            // Batasi kedalaman reply maksimal 2 level (komentar utama + 1 level reply)
+            // Jika parent sudah punya parent (level 2), arahkan reply ke parent-nya langsung
+            if (! empty($parent->parent_id)) {
+                $validated['parent_id'] = $parent->parent_id;
+            }
         }
 
         // Duplicate detection — same blog + email + content posted in last 10 minutes
@@ -74,10 +79,10 @@ class CommentController extends Controller
                 ->withFragment('comments');
         }
 
-        // Spam heuristic: more than 2 links in content → mark as spam (hidden)
-        // Otherwise: auto-approve so the comment appears immediately.
+        // Spam heuristic: more than 2 links → spam, otherwise pending review.
+        // All comments go through admin moderation before appearing publicly.
         $linkCount = preg_match_all('/https?:\/\//i', $validated['content']);
-        $status = $linkCount > 2 ? Comment::STATUS_SPAM : Comment::STATUS_APPROVED;
+        $status = $linkCount > 2 ? Comment::STATUS_SPAM : Comment::STATUS_PENDING;
 
         RateLimiter::hit($key, 600);
 
