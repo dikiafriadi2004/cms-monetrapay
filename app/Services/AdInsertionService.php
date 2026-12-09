@@ -125,6 +125,8 @@ class AdInsertionService
             $content = '<img src="'.e($ad->image).'" alt="'.e($ad->name ?? 'Advertisement').'">';
         }
 
-        return '<div class="ad-slot ad-auto-insert">'.$content.'</div>';
+        // clear:both ensures the ad always starts on a new line,
+        // even when the preceding content has floated images.
+        return '<div class="ad-slot ad-auto-insert" style="clear:both">'.$content.'</div>';
     }
 }

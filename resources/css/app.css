@@ -169,6 +169,8 @@ main[role="main"] > *:first-child {
 }
 
 .ad-auto-insert {
+    clear: both;      /* always start below any floated images */
+    overflow: hidden; /* contain floated children inside the ad block */
     margin: 1.5rem 0;
     text-align: center;
 }
