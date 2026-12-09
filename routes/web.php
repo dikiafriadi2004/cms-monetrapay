@@ -456,20 +456,9 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| Static Page Routes (named — must be before the catch-all)
-|--------------------------------------------------------------------------
-*/
-Route::get('/layanan', [PageFrontController::class, 'show'])->defaults('slug', 'layanan')->name('page.layanan');
-Route::get('/tentang-kami', [PageFrontController::class, 'show'])->defaults('slug', 'tentang-kami')->name('page.tentang-kami');
-Route::get('/kontak', [PageFrontController::class, 'show'])->defaults('slug', 'kontak')->name('page.kontak');
-Route::get('/faq', [PageFrontController::class, 'show'])->defaults('slug', 'faq')->name('page.faq');
-Route::get('/kebijakan-privasi', [PageFrontController::class, 'show'])->defaults('slug', 'kebijakan-privasi')->name('page.kebijakan-privasi');
-Route::get('/syarat-ketentuan', [PageFrontController::class, 'show'])->defaults('slug', 'syarat-ketentuan')->name('page.syarat-ketentuan');
-Route::get('/download', [PageFrontController::class, 'show'])->defaults('slug', 'download')->name('page.download');
-
-/*
-|--------------------------------------------------------------------------
 | Static Page Route (catch-all, must be LAST)
+| Semua halaman yang dibuat di CMS otomatis diakses via slug-nya.
+| Tidak perlu mendaftarkan route satu per satu.
 |--------------------------------------------------------------------------
 */
 Route::get('/{slug}', [PageFrontController::class, 'show'])->name('page.show')->where('slug', '(?!admin|login|logout|register|search|sitemap|robots|feed|rss|newsletter)[a-z0-9][a-z0-9\/\-]*');
