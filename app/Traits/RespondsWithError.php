@@ -42,7 +42,7 @@ trait RespondsWithError
 
         // Return redirect with error message
         $redirect = $redirectRoute ? redirect()->route($redirectRoute) : back();
-        
+
         return $redirect->with('error', $userMessage);
     }
 
@@ -90,8 +90,29 @@ trait RespondsWithError
         }
 
         $redirect = $redirectRoute ? redirect()->route($redirectRoute) : back();
-        
+
         return $redirect->with('success', $message);
+    }
+
+    /**
+     * Respond with a simple error message (shorthand for handleError without exception).
+     * Returns JSON for AJAX requests, redirect with flash for web requests.
+     */
+    protected function respondError(
+        string $message,
+        int $status = 422,
+        string $redirectRoute = null
+    ): JsonResponse|RedirectResponse {
+        if (request()->expectsJson() || request()->is('api/*')) {
+            return response()->json([
+                'success' => false,
+                'message' => $message,
+            ], $status);
+        }
+
+        $redirect = $redirectRoute ? redirect()->route($redirectRoute) : back();
+
+        return $redirect->with('error', $message);
     }
 
     /**
@@ -113,7 +134,7 @@ trait RespondsWithError
         }
 
         $redirect = $redirectRoute ? redirect()->route($redirectRoute) : back();
-        
+
         return $redirect->with('error', $message);
     }
 
@@ -136,7 +157,7 @@ trait RespondsWithError
         }
 
         $redirect = $redirectRoute ? redirect()->route($redirectRoute) : back();
-        
+
         return $redirect->with('error', $message);
     }
 }
