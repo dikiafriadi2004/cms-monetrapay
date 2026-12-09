@@ -401,10 +401,10 @@
             selector: selector,
 
             // Plugins
-            plugins: 'lists link image media code fullscreen',
+            plugins: 'lists link image media code fullscreen align',
 
             // Toolbar configuration
-            toolbar: 'bold italic underline | blocks | bullist numlist | blockquote link | image media | code fullscreen',
+            toolbar: 'bold italic underline | blocks | alignleft aligncenter alignright alignjustify | bullist numlist | blockquote link | image media | code fullscreen',
 
             // Block formats (headings)
             block_formats: 'Paragraph=p; Heading 1=h1; Heading 2=h2; Heading 3=h3; Heading 4=h4; Heading 5=h5; Heading 6=h6',
@@ -414,8 +414,9 @@
             min_height: 400,
 
             // Semantic HTML output configuration
-            valid_elements: 'p,h1,h2,h3,h4,h5,h6,ul,ol,li,blockquote,pre,code,'
-                + 'a[href|target|rel],img[src|alt|width|height|loading],'
+            valid_elements: 'p[style],h1[style],h2[style],h3[style],h4[style],h5[style],h6[style],'
+                + 'ul,ol,li,blockquote,pre,code,'
+                + 'a[href|target|rel],img[src|alt|width|height|loading|style],'
                 + 'strong,em,u,iframe[src|width|height|frameborder|allowfullscreen|allow|style]',
 
             // Force paragraphs as root block
@@ -424,13 +425,9 @@
             // Remove trailing line breaks
             remove_trailing_brs: true,
 
-            // Block inline styles (except on iframes for responsive video)
-            // Note: text-align kept so paragraphs/headings can be aligned
-            // style on img kept blank to prevent centered wrapping
+            // Allow text-align for alignment buttons, block dangerous styles
             invalid_styles: {
-                'img': 'margin text-align',
-                'p': '',
-                'h1,h2,h3,h4,h5,h6': ''
+                '*': 'color background background-color font-size font-family border'
             },
 
             // Paste configuration to avoid inline styles from clipboard
