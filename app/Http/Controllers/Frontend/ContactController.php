@@ -70,6 +70,11 @@ class ContactController extends Controller
             'is_read' => false,
         ]));
 
+        // Record the inbound message as a thread reply
+        if (!empty($submission->message)) {
+            $submission->addReply('inbound', $submission->message, $submission->name, $submission->email ?? null, null);
+        }
+
         // Auto-reply + admin notification dikirim SETELAH response ke user
         // menggunakan defer() agar tidak memblok response
         $submissionId = $submission->id;

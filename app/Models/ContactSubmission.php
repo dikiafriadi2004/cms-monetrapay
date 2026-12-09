@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Cache;
 
 class ContactSubmission extends Model
@@ -37,6 +38,28 @@ class ContactSubmission extends Model
     public function repliedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'replied_by');
+    }
+
+    public function replies(): HasMany
+    {
+        return $this->hasMany(ContactReply::class)->orderBy('created_at', 'asc');
+    }
+
+    public function addReply(
+        string $direction,
+        string $message,
+        string $senderName,
+        ?string $senderEmail = null,
+        ?int $sentByUserId = null
+    ): ContactReply {
+        return $this->replies()->create([
+            'direction'      => $direction,
+            'message'        => $message,
+            'sender_name'    => $senderName,
+            'sender_email'   => $senderEmail,
+            'sent_by_user_id' => $sentByUserId,
+            'created_at'     => now(),
+        ]);
     }
 
     public function hasBeenReplied(): bool

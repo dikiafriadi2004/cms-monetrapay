@@ -80,20 +80,49 @@
                 </dl>
             </div>
 
-            {{-- Previous reply --}}
-            @if($contact->hasBeenReplied())
-            <div class="bg-white border border-green-200 rounded-xl shadow-sm overflow-hidden">
-                <div class="px-6 py-4 border-b border-green-100 bg-green-50 flex items-center gap-2">
-                    <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
-                    <h3 class="text-sm font-bold text-green-800">Balasan Terkirim</h3>
-                    <span class="ml-auto text-xs text-green-600">{{ $contact->replied_at->translatedFormat('d M Y, H:i') }}</span>
+            {{-- Conversation thread --}}
+            <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+                <div class="px-6 py-4 border-b border-slate-100 bg-slate-50">
+                    <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                        <span class="w-1 h-4 bg-primary rounded-full"></span>
+                        Thread Percakapan
+                    </h2>
                 </div>
-                <div class="px-6 py-4">
-                    <p class="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed">{{ $contact->admin_reply }}</p>
-                    <p class="text-xs text-slate-400 mt-3">Dibalas oleh {{ $contact->repliedBy?->name ?? 'Admin' }}</p>
+                <div class="px-6 py-5 space-y-4">
+                    @if($contact->replies->isNotEmpty())
+                        @foreach($contact->replies as $reply)
+                            @if($reply->direction === 'inbound')
+                                <div class="flex gap-3 justify-start">
+                                    <div class="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center text-slate-500 text-xs font-bold shrink-0">{{ strtoupper(substr($reply->sender_name, 0, 1)) }}</div>
+                                    <div class="max-w-[75%]">
+                                        <div class="text-xs text-slate-500 mb-1">{{ $reply->sender_name }} &middot; {{ $reply->created_at->translatedFormat('d M Y, H:i') }}</div>
+                                        <div class="bg-slate-100 text-slate-700 text-sm rounded-2xl rounded-tl-sm px-4 py-3 whitespace-pre-wrap leading-relaxed">{{ $reply->message }}</div>
+                                    </div>
+                                </div>
+                            @else
+                                <div class="flex gap-3 justify-end">
+                                    <div class="max-w-[75%] text-right">
+                                        <div class="text-xs text-slate-500 mb-1">{{ $reply->sender_name }} &middot; {{ $reply->created_at->translatedFormat('d M Y, H:i') }}</div>
+                                        <div class="bg-green-600 text-white text-sm rounded-2xl rounded-tr-sm px-4 py-3 whitespace-pre-wrap leading-relaxed text-left">{{ $reply->message }}</div>
+                                    </div>
+                                    <div class="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-green-700 text-xs font-bold shrink-0">{{ strtoupper(substr($reply->sender_name, 0, 1)) }}</div>
+                                </div>
+                            @endif
+                        @endforeach
+                    @elseif($contact->message)
+                        {{-- Fallback: show original message as inbound bubble --}}
+                        <div class="flex gap-3 justify-start">
+                            <div class="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center text-slate-500 text-xs font-bold shrink-0">{{ strtoupper(substr($contact->name, 0, 1)) }}</div>
+                            <div class="max-w-[75%]">
+                                <div class="text-xs text-slate-500 mb-1">{{ $contact->name }} &middot; {{ $contact->created_at->translatedFormat('d M Y, H:i') }}</div>
+                                <div class="bg-slate-100 text-slate-700 text-sm rounded-2xl rounded-tl-sm px-4 py-3 whitespace-pre-wrap leading-relaxed">{{ $contact->message }}</div>
+                            </div>
+                        </div>
+                    @else
+                        <p class="text-sm text-slate-400 text-center py-4">Belum ada percakapan.</p>
+                    @endif
                 </div>
             </div>
-            @endif
 
             {{-- Reply form (only if has email) --}}
             @if($contact->email)
@@ -101,9 +130,9 @@
                 <div class="px-6 py-4 border-b border-slate-100">
                     <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
                         <span class="w-1 h-4 bg-secondary rounded-full"></span>
-                        {{ $contact->hasBeenReplied() ? 'Kirim Balasan Lagi' : 'Balas Pesan Ini' }}
+                        Balas Pesan Ini
                     </h3>
-                    <p class="text-xs text-slate-500 mt-0.5">Balasan akan dikirim ke: <strong class="text-slate-700">{{ $contact->email }}</strong></p>
+                    <p class="text-xs text-slate-500 mt-0.5">Balasan akan ditambahkan ke thread dan dikirim ke email <strong class="text-slate-700">{{ $contact->email }}</strong></p>
                 </div>
 
                 @if($errors->any())
@@ -129,9 +158,6 @@
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
                             Kirim Balasan
                         </button>
-                        @if($contact->hasBeenReplied())
-                            <span class="text-xs text-slate-500">Sudah dibalas {{ $contact->replied_at->diffForHumans() }} — mengirim lagi akan menimpa riwayat sebelumnya.</span>
-                        @endif
                     </div>
                 </form>
             </div>

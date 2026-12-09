@@ -114,7 +114,10 @@ class ContactSubmissionController extends Controller
             return $this->respondError('Gagal mengirim email. Silakan coba lagi.');
         }
 
-        // Save reply record
+        // Save reply to thread
+        $contact->addReply('outbound', $validated['reply_message'], auth()->user()->name, null, auth()->id());
+
+        // Save reply record (backward compat)
         $contact->update([
             'admin_reply' => $validated['reply_message'],
             'replied_at' => now(),
