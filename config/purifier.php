@@ -34,8 +34,9 @@ return [
         // Profile for blog/page CMS content (TinyMCE output)
         'blog' => [
             'HTML.Doctype' => 'HTML 4.01 Transitional',
-            'HTML.Allowed' => 'h1,h2,h3,h4,h5,h6,p[style],br,hr,b,strong,i,em,u,s,sub,sup,mark,small,'
-                .'a[href|title|target|rel],img[src|alt|title|width|height|loading],figure[class],figcaption,'
+            'HTML.Allowed' => 'h1[style],h2[style],h3[style],h4[style],h5[style],h6[style],'
+                .'p[style],br,hr,b,strong,i,em,u,s,sub,sup,mark,small,'
+                .'a[href|title|target|rel],img[src|alt|title|width|height|loading|style],figure[class],figcaption,'
                 .'ul,ol,li,dl,dt,dd,blockquote[cite],cite,q,abbr[title],kbd,code,pre,'
                 .'table,thead,tbody,tfoot,tr,th[colspan|rowspan|scope],td[colspan|rowspan],caption,'
                 .'div[class|style],span[class|style],iframe[src|width|height|frameborder|allowfullscreen|allow|title]',
@@ -43,7 +44,7 @@ return [
             'URI.SafeIframeRegexp' => '%^(?:https?:)?//(?:www\.youtube(?:-nocookie)?\.com/embed/|player\.vimeo\.com/video/)%',
             'Attr.AllowedFrameTargets' => ['_blank', '_self'],
             'Attr.AllowedRel' => ['nofollow', 'noopener', 'noreferrer'],
-            'CSS.AllowedProperties' => 'text-align,color,background-color,font-weight,font-style,text-decoration,padding-left',
+            'CSS.AllowedProperties' => 'text-align,float,margin,margin-left,margin-right,color,background-color,font-weight,font-style,text-decoration,padding-left,width,height,max-width',
             'AutoFormat.AutoParagraph' => false,
             'AutoFormat.RemoveEmpty' => true,
             'AutoFormat.Linkify' => false,
