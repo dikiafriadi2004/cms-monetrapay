@@ -147,66 +147,14 @@ Route::post('/two-factor/challenge', [TwoFactorController::class, 'verify'])->na
 Route::redirect('/admin', '/admin/dashboard')->name('admin');
 
 if (app()->environment('local', 'staging', 'development')) {
-    // Email template preview (admin only, local/staging only — never in production)
+    // Email template preview — admin login required, never active in production
     Route::middleware('auth')->prefix('admin/email-preview')->name('admin.email-preview.')->group(function () {
-        Route::get('reset-password', function () {
-        return view('emails.reset-password', [
-            'url' => url('/reset-password/dummy-token-preview-only'),
-        ]);
-    })->name('reset-password');
-
-    Route::get('contact-confirmation', function () {
-        $submission = (object)[
-            'name' => 'John Doe',
-            'phone' => '08123456789',
-            'email' => 'demo@example.com',
-            'city' => 'Jakarta Selatan',
-            'message' => 'Halo, saya tertarik untuk bergabung sebagai agen. Mohon informasi lebih lanjut mengenai prosedur pendaftaran dan keuntungan yang ditawarkan.',
-            'created_at' => now(),
-        ];
-        return view('emails.contact-confirmation', compact('submission'));
-    })->name('contact-confirmation');
-
-    Route::get('contact-notification', function () {
-        $submission = (object)[
-            'name' => 'John Doe',
-            'phone' => '08123456789',
-            'email' => 'demo@example.com',
-            'city' => 'Jakarta Selatan',
-            'message' => 'Saya ingin mendaftar sebagai agen.',
-            'created_at' => now(),
-            'ip_address' => '127.0.0.1',
-        ];
-        return view('emails.contact-notification', compact('submission'));
-    })->name('contact-notification');
-
-    Route::get('contact-reply', function () {
-        $submission = (object)[
-            'name' => 'John Doe',
-            'phone' => '08123456789',
-            'email' => 'demo@example.com',
-            'message' => 'Saya ingin mendaftar sebagai agen.',
-            'created_at' => now(),
-        ];
-        $replyMessage = "Halo John,\n\nTerima kasih telah menghubungi kami. Kami dengan senang hati akan membantu proses pendaftaran Anda.\n\nSilakan hubungi kami via WhatsApp di nomor berikut untuk proses lebih lanjut.\n\nSalam,\nTim Support";
-        $adminName = 'Tim Support';
-        return view('emails.contact-reply', compact('submission', 'replyMessage', 'adminName'));
-    })->name('contact-reply');
-
-    Route::get('newsletter-blast', function () {
-        $campaign = (object)[
-            'subject' => 'Tips Sukses Berbisnis Digital di Era Online',
-            'content' => '<p>Halo Mitra!</p><p>Di era digital ini, bisnis online semakin menjanjikan. Berikut beberapa tips untuk memaksimalkan keuntungan Anda:</p><h2>1. Aktif di Media Sosial</h2><p>Promosikan layanan Anda di WhatsApp, Instagram, dan Facebook untuk menjangkau lebih banyak pelanggan.</p><h2>2. Manfaatkan Fitur Promo</h2><p>Selalu informasikan promo kepada pelanggan untuk meningkatkan transaksi.</p><p>Semangat terus dalam berbisnis!</p>',
-            'user' => (object)['name' => 'Admin'],
-        ];
-        $subscriber = (object)[
-            'name' => 'John Doe',
-            'email' => 'demo@example.com',
-        ];
-        $unsubscribeUrl = url('/newsletter/unsubscribe/preview-token');
-        return view('emails.newsletter-blast', compact('campaign', 'subscriber', 'unsubscribeUrl'));
-    })->name('newsletter-blast');
-});
+        Route::get('reset-password',        [\App\Http\Controllers\Admin\EmailPreviewController::class, 'resetPassword'])->name('reset-password');
+        Route::get('contact-confirmation',  [\App\Http\Controllers\Admin\EmailPreviewController::class, 'contactConfirmation'])->name('contact-confirmation');
+        Route::get('contact-notification',  [\App\Http\Controllers\Admin\EmailPreviewController::class, 'contactNotification'])->name('contact-notification');
+        Route::get('contact-reply',         [\App\Http\Controllers\Admin\EmailPreviewController::class, 'contactReply'])->name('contact-reply');
+        Route::get('newsletter-blast',      [\App\Http\Controllers\Admin\EmailPreviewController::class, 'newsletterBlast'])->name('newsletter-blast');
+    });
 }
 
 Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
