@@ -56,6 +56,9 @@ class ContactSubmissionController extends Controller
             $contact->update(['is_read' => true]);
         }
 
+        // Eager load thread replies with sender info to avoid N+1
+        $contact->load(['replies.sentBy']);
+
         return view('admin.contacts.show', compact('contact'));
     }
 

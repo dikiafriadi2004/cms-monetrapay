@@ -28,13 +28,21 @@ class NotificationController extends Controller
             'notifications.user.' . auth()->id(),
             120,
             function () {
-                $pendingComments = Comment::where('status', 'pending')->count();
-                $unreadContacts = ContactSubmission::where('is_read', false)->count();
+                $user = auth()->user();
+
+                // Only show counts the user has permission to see
+                $pendingComments = $user->can('blog.view')
+                    ? Comment::where('status', 'pending')->count()
+                    : 0;
+
+                $unreadContacts = $user->can('contact.view')
+                    ? ContactSubmission::where('is_read', false)->count()
+                    : 0;
 
                 return [
                     'pending_comments' => $pendingComments,
-                    'unread_contacts' => $unreadContacts,
-                    'total' => $pendingComments + $unreadContacts,
+                    'unread_contacts'  => $unreadContacts,
+                    'total'            => $pendingComments + $unreadContacts,
                 ];
             }
         );

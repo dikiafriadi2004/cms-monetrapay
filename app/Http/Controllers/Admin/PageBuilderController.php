@@ -198,7 +198,7 @@ class PageBuilderController extends Controller
     }
 
     /**
-     * Delete a component
+     * Delete a component — verify it belongs to the given page first.
      */
     public function deleteComponent(PageComponent $component): JsonResponse
     {

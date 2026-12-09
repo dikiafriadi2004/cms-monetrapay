@@ -58,6 +58,8 @@ class PageFrontController extends Controller
 
         // ── Mode 2: TinyMCE content + template ──────────────────────────────
         $page->content = $this->contentEnhancer->enhance($page->content ?? '');
+        // Sanitize to prevent stored XSS from TinyMCE content
+        $page->content = \Purifier::clean($page->content, 'blog');
 
         $templateMap = [
             'full-width'    => 'frontend.page.template-full-width',

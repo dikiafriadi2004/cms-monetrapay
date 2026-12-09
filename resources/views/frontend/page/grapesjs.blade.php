@@ -98,12 +98,12 @@
         return $css;
     };
 
-    // 1. CSS from GrapesJS project data (gjs_components['styles']) — primary source
+    // 1. GrapesJS project data CSS — this is what the visual editor actually saved
     $gjsProjectCss = '';
     if (!empty($page->gjs_components)) {
         $projectData = json_decode($page->gjs_components, true);
         if (is_array($projectData) && !empty($projectData['styles'])) {
-            $gjsProjectCss = $stylesToCss($projectData['styles']);
+            $gjsProjectCss = $stripResets($stylesToCss($projectData['styles']));
         }
     }
 

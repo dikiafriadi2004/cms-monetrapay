@@ -7,10 +7,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ContactReply extends Model
 {
-    const CREATED_AT = 'created_at';
+    // Only created_at — no updated_at column
     const UPDATED_AT = null;
 
-    public $timestamps = false;
+    public $timestamps = true;
 
     protected $fillable = [
         'contact_submission_id',
@@ -19,7 +19,6 @@ class ContactReply extends Model
         'sender_name',
         'sender_email',
         'sent_by_user_id',
-        'created_at',
     ];
 
     protected function casts(): array
