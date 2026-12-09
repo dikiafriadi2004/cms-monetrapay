@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Page;
 use App\Models\PageComponent;
 use App\Traits\RespondsWithError;
-use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -14,7 +13,7 @@ use Illuminate\View\View;
 
 class PageBuilderController extends Controller
 {
-    use RespondsWithError, AuthorizesRequests;
+    use RespondsWithError;
 
     /**
      * Sanitize HTML saved from the GrapesJS visual editor.
