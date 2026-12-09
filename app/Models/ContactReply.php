@@ -19,6 +19,7 @@ class ContactReply extends Model
         'sender_name',
         'sender_email',
         'sent_by_user_id',
+        'created_at',
     ];
 
     protected function casts(): array
