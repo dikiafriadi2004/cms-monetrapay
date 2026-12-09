@@ -163,15 +163,15 @@
             }
             renderImages(allImages);
             setStatus(allImages.length + ' gambar tersedia — klik untuk menyisipkan');
-            
+
             // Also refresh from server in background to get newly uploaded files
             var url = (window.__editorSearchUrl || '/admin/files/search') + '?q=' + encodeURIComponent(search || '') + '&type=image';
             fetch(url, {
                 headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf, 'X-Requested-With': 'XMLHttpRequest' },
                 credentials: 'same-origin'
             })
-            .then(function(r) { 
-                if (r.ok) return r.json(); 
+            .then(function(r) {
+                if (r.ok) return r.json();
                 return null;
             })
             .then(function(data) {
@@ -404,7 +404,7 @@
             plugins: 'lists link image media code fullscreen',
 
             // Toolbar configuration
-            toolbar: 'bold italic underline | blocks | bullist numlist | blockquote link | code | image media | fullscreen',
+            toolbar: 'bold italic underline | blocks | bullist numlist | blockquote link | image media | code fullscreen',
 
             // Block formats (headings)
             block_formats: 'Paragraph=p; Heading 1=h1; Heading 2=h2; Heading 3=h3; Heading 4=h4; Heading 5=h5; Heading 6=h6',
@@ -425,8 +425,12 @@
             remove_trailing_brs: true,
 
             // Block inline styles (except on iframes for responsive video)
+            // Note: text-align kept so paragraphs/headings can be aligned
+            // style on img kept blank to prevent centered wrapping
             invalid_styles: {
-                '*': 'color background background-color font-size font-family text-align margin padding border'
+                'img': 'margin text-align',
+                'p': '',
+                'h1,h2,h3,h4,h5,h6': ''
             },
 
             // Paste configuration to avoid inline styles from clipboard
@@ -438,13 +442,19 @@
             image_advtab: false,
             image_description: true,
             automatic_uploads: false,
+            images_upload_handler: false,
+
+            // Prevent TinyMCE from wrapping images in centered paragraph
+            image_class_list: [
+                {title: 'Responsive', value: 'img-responsive'},
+            ],
 
             // File picker callback for image insertion
             file_picker_types: 'image',
             file_picker_callback: function (callback, value, meta) {
                 if (meta.filetype === 'image') {
                     openFileManagerPicker(function (url) {
-                        callback(url, { alt: '' });
+                        callback(url, { alt: '', style: '' });
                     });
                 }
             },
@@ -560,7 +570,7 @@
                 'pre { background: #1e293b; color: #e2e8f0; padding: 16px; border-radius: 8px; overflow-x: auto; font-size: 14px; }',
                 'code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }',
                 'pre code { background: none; padding: 0; }',
-                'img { max-width: 100%; height: auto; border-radius: 8px; }',
+                'img { max-width: 100%; height: auto; border-radius: 8px; display: block; }',
                 'iframe { max-width: 100%; }',
                 'a { color: #2563eb; text-decoration: underline; }',
                 'ul, ol { padding-left: 1.5em; margin: 0.75em 0; }',

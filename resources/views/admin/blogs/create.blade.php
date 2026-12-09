@@ -40,6 +40,10 @@
                     <label for="content" class="block text-sm font-medium text-slate-700 mb-1">
                         Konten <span class="text-red-500">*</span>
                     </label>
+                    <div class="mb-3 flex items-start gap-2 p-3 bg-blue-50 border border-blue-100 rounded-lg">
+                        <svg class="w-4 h-4 text-blue-500 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <p class="text-xs text-blue-700"><strong>Daftar Isi otomatis</strong> — Gunakan <strong>Heading 2</strong> dan <strong>Heading 3</strong> di konten, Daftar Isi akan muncul otomatis di halaman artikel. Gambar yang diupload akan disisipkan di posisi kursor.</p>
+                    </div>
                     <textarea name="content" id="content" rows="20"
                               placeholder="Tulis konten artikel..."
                               class="w-full rounded-lg border-slate-300 text-sm focus:border-blue-500 focus:ring-blue-500 @error('content') border-red-500 @enderror">{{ old('content') }}</textarea>

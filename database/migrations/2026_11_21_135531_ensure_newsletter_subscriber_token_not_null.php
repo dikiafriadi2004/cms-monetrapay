@@ -14,6 +14,7 @@ return new class extends Migration
         DB::table('newsletter_subscribers')
             ->whereNull('confirmation_token')
             ->orWhere('confirmation_token', '')
+            ->orderBy('id')
             ->each(function ($subscriber) {
                 DB::table('newsletter_subscribers')
                     ->where('id', $subscriber->id)
