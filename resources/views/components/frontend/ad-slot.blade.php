@@ -7,20 +7,22 @@
     ];
     $dbPosition = $positionMap[$position] ?? $position;
 
-    $ads = \App\Models\Ad::where('position', $dbPosition)
-        ->where('is_active', true)
-        ->where(function ($query) {
-            $query->whereNull('start_date')
-                ->orWhere('start_date', '<=', today());
-        })
-        ->where(function ($query) {
-            $query->whereNull('end_date')
-                ->orWhere('end_date', '>=', today());
-        })
-        ->orderBy('created_at')
-        ->get()
-        // Filter out ads with no actual content to avoid empty wrappers
-        ->filter(fn($ad) => !empty(trim($ad->code ?? '')) || !empty(trim($ad->image ?? '')));
+    // Cache ad slots per position for 15 minutes to avoid 4+ DB queries per page
+    $ads = \Cache::remember('ads.position.' . $dbPosition, 900, function () use ($dbPosition) {
+        return \App\Models\Ad::where('position', $dbPosition)
+            ->where('is_active', true)
+            ->where(function ($query) {
+                $query->whereNull('start_date')
+                    ->orWhere('start_date', '<=', today());
+            })
+            ->where(function ($query) {
+                $query->whereNull('end_date')
+                    ->orWhere('end_date', '>=', today());
+            })
+            ->orderBy('created_at')
+            ->get()
+            ->filter(fn($ad) => !empty(trim($ad->code ?? '')) || !empty(trim($ad->image ?? '')));
+    });
 @endphp
 
 @if ($ads->isNotEmpty())

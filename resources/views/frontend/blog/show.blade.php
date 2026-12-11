@@ -78,7 +78,8 @@
                     <img
                         src="{{ Storage::url($blog->featured_image) }}"
                         alt="{{ $blog->title }}"
-                        loading="lazy"
+                        loading="eager"
+                        fetchpriority="high"
                         width="800"
                         height="450"
                         class="w-full sm:rounded-2xl object-cover max-h-[32rem] shadow-lg"

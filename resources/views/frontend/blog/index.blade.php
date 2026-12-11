@@ -5,11 +5,20 @@
 @section('seo')
 @php
     $blogTitle = 'Blog - ' . ($siteName ?? config('app.name'));
-    $blogDesc = 'Baca artikel terbaru di blog kami.';
-    $blogUrl = url('/blog');
+    $blogDesc = \App\Models\Setting::get('blog_index_description', 'seo')
+        ?: 'Baca artikel, tips, dan informasi terbaru seputar bisnis digital, PPOB, dan layanan keuangan dari ' . ($siteName ?? config('app.name'));
+    $blogUrl = $blogs->currentPage() > 1
+        ? $blogs->url($blogs->currentPage())
+        : url('/blog');
 @endphp
 <meta name="description" content="{{ $blogDesc }}">
 <link rel="canonical" href="{{ $blogUrl }}">
+@if ($blogs->previousPageUrl())
+<link rel="prev" href="{{ $blogs->previousPageUrl() }}">
+@endif
+@if ($blogs->nextPageUrl())
+<link rel="next" href="{{ $blogs->nextPageUrl() }}">
+@endif
 <meta property="og:title" content="{{ $blogTitle }}">
 <meta property="og:description" content="{{ $blogDesc }}">
 <meta property="og:url" content="{{ $blogUrl }}">

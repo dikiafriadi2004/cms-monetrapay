@@ -12,10 +12,11 @@ class SeoController extends Controller
 {
     /**
      * Generate and serve a dynamic sitemap from the database.
+     * Cached for 1 hour — SitemapInvalidationObserver clears on content change.
      */
     public function sitemap(): Response
     {
-        $xml = $this->buildSitemapXml();
+        $xml = \Cache::remember('sitemap.xml', 3600, fn () => $this->buildSitemapXml());
 
         return response($xml, 200, [
             'Content-Type' => 'application/xml',
@@ -24,6 +25,7 @@ class SeoController extends Controller
 
     /**
      * Build the full sitemap XML string.
+     * Homepage and /blog are added manually; all CMS pages come from DB (no duplicates).
      */
     public function buildSitemapXml(): string
     {
@@ -31,24 +33,20 @@ class SeoController extends Controller
         $lines[] = '<?xml version="1.0" encoding="UTF-8"?>';
         $lines[] = '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
 
-        // Static pages
-        $staticPages = [
-            ['loc' => url('/'),             'priority' => '0.8'],
-            ['loc' => url('/blog'),         'priority' => '0.8'],
-            ['loc' => url('/tentang-kami'), 'priority' => '0.8'],
-            ['loc' => url('/layanan'),      'priority' => '0.8'],
-            ['loc' => url('/kontak'),       'priority' => '0.8'],
-        ];
-
-        foreach ($staticPages as $page) {
+        // Homepage and blog index — these are not CMS pages so we add them manually
+        foreach ([
+            ['loc' => url('/'),     'priority' => '1.0', 'changefreq' => 'daily'],
+            ['loc' => url('/blog'), 'priority' => '0.9', 'changefreq' => 'daily'],
+        ] as $entry) {
             $lines[] = '    <url>';
-            $lines[] = '        <loc>' . htmlspecialchars($page['loc'], ENT_XML1 | ENT_COMPAT, 'UTF-8') . '</loc>';
-            $lines[] = '        <changefreq>weekly</changefreq>';
-            $lines[] = '        <priority>' . $page['priority'] . '</priority>';
+            $lines[] = '        <loc>' . htmlspecialchars($entry['loc'], ENT_XML1 | ENT_COMPAT, 'UTF-8') . '</loc>';
+            $lines[] = '        <changefreq>' . $entry['changefreq'] . '</changefreq>';
+            $lines[] = '        <priority>' . $entry['priority'] . '</priority>';
             $lines[] = '    </url>';
         }
 
-        // Published pages from the database
+        // All published CMS pages (includes kontak, layanan, tentang-kami, etc.)
+        // No hardcoded slugs needed — everything comes from the database.
         $pages = Page::where('status', 'published')->get(['slug', 'updated_at']);
         foreach ($pages as $page) {
             $lines[] = '    <url>';
@@ -59,14 +57,14 @@ class SeoController extends Controller
             $lines[] = '    </url>';
         }
 
-        // Published blogs from the database
+        // All published blog posts
         $blogs = Blog::where('status', 'published')->get(['slug', 'updated_at']);
         foreach ($blogs as $blog) {
             $lines[] = '    <url>';
             $lines[] = '        <loc>' . htmlspecialchars(route('blog.show', $blog->slug), ENT_XML1 | ENT_COMPAT, 'UTF-8') . '</loc>';
             $lines[] = '        <lastmod>' . $blog->updated_at->toAtomString() . '</lastmod>';
-            $lines[] = '        <changefreq>monthly</changefreq>';
-            $lines[] = '        <priority>0.6</priority>';
+            $lines[] = '        <changefreq>weekly</changefreq>';
+            $lines[] = '        <priority>0.8</priority>';
             $lines[] = '    </url>';
         }
 

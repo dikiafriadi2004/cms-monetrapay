@@ -37,15 +37,18 @@ class ContentCacheService
      */
     public function recentBlogsExcept(int $excludeId, int $limit = 5)
     {
-        return Cache::remember(
-            self::PREFIX.'recent_blogs.except.'.$excludeId.'.'.$limit,
+        // Cache one shared list (without exclude), then filter in PHP.
+        // This avoids N different cache keys (one per article ID).
+        $recent = Cache::remember(
+            self::PREFIX.'recent_blogs.'.$limit,
             self::TTL,
             fn () => Blog::where('status', 'published')
-                ->where('id', '!=', $excludeId)
                 ->orderByDesc('published_at')
-                ->limit($limit)
+                ->limit($limit + 1) // fetch one extra so we have $limit after filtering
                 ->get(['id', 'title', 'slug', 'featured_image', 'published_at'])
         );
+
+        return $recent->filter(fn ($b) => $b->id !== $excludeId)->take($limit)->values();
     }
 
     /**

@@ -116,6 +116,13 @@
         });
     </script>
     @endif
+
+    {{-- Google AdSense verification script (if publisher ID is configured) --}}
+    @php $adsenseId = \App\Models\Setting::get('adsense_publisher_id', 'seo'); @endphp
+    @if($adsenseId && !app()->isLocal())
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ $adsenseId }}"
+            crossorigin="anonymous"></script>
+    @endif
     @php $themeSlug = 'modern-corporate'; @endphp
 </head>
 @php

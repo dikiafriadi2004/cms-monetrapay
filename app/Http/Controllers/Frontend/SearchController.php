@@ -38,9 +38,9 @@ class SearchController extends Controller
             $blogs = Blog::where('status', 'published')
                 ->with(['author', 'categories'])
                 ->where(function ($q) use ($like) {
+                    // Search on indexed columns only — no fulltext scan on longText content
                     $q->where('title', 'like', $like)
-                        ->orWhere('excerpt', 'like', $like)
-                        ->orWhere('content', 'like', $like);
+                        ->orWhere('excerpt', 'like', $like);
                 })
                 ->limit(50)
                 ->get()
@@ -65,8 +65,9 @@ class SearchController extends Controller
         if (in_array($type, ['all', 'page'], true)) {
             $pages = Page::where('status', 'published')
                 ->where(function ($q) use ($like) {
+                    // Search on title only — content is longText, no index possible
                     $q->where('title', 'like', $like)
-                        ->orWhere('content', 'like', $like);
+                        ->orWhere('meta_description', 'like', $like);
                 })
                 ->limit(50)
                 ->get()

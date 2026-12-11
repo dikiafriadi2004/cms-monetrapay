@@ -40,6 +40,27 @@
     ],
 ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
 </script>
+<script type="application/ld+json">
+{!! json_encode([
+    '@context' => 'https://schema.org',
+    '@type' => 'Organization',
+    'name' => $siteName ?? config('app.name'),
+    'url' => $homeUrl,
+    'logo' => $homeImage ? url(Storage::url($homeImage)) : null,
+    'description' => $homeDesc,
+    'contactPoint' => [
+        '@type' => 'ContactPoint',
+        'contactType' => 'customer service',
+        'availableLanguage' => 'Indonesian',
+    ],
+    'sameAs' => array_values(array_filter([
+        \App\Models\Setting::get('facebook_url', 'social'),
+        \App\Models\Setting::get('instagram_url', 'social'),
+        \App\Models\Setting::get('twitter_url', 'social'),
+        \App\Models\Setting::get('youtube_url', 'social'),
+    ])),
+], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+</script>
 @endsection
 
 @section('content')

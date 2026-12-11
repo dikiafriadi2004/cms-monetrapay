@@ -1,6 +1,6 @@
 ﻿@extends('frontend.layouts.app')
 
-@section('title', $category->name)
+@section('title', $category->name . ' - ' . ($siteName ?? config('app.name')))
 
 @section('seo')
 @php
@@ -8,7 +8,6 @@
     $catDesc = $category->description ?? 'Artikel dalam kategori ' . $category->name;
     $catUrl = route('category.show', $category->slug);
 @endphp
-<title>{{ $catTitle }}</title>
 <meta name="description" content="{{ $catDesc }}">
 <link rel="canonical" href="{{ $catUrl }}">
 <meta property="og:title" content="{{ $catTitle }}">
